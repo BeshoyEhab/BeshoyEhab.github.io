@@ -6,7 +6,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bishoy Ehab — signal chain</title>
   <meta name="description" content="Bishoy Ehab — agentic AI systems, developer tools, and game development.">
-  <link rel="icon" type="image/png" href="Bishoy_Logo.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bishoy Ehab — signal chain">
+  <meta property="og:description" content="Agentic AI systems, developer tools, and game development.">
+  <meta property="og:image" content="https://beshoyehab.github.io/Bishoy_Logo.png">
+  <meta property="og:url" content="https://beshoyehab.github.io/">
+  <meta property="og:site_name" content="Bishoy Ehab">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Bishoy Ehab — signal chain">
+  <meta name="twitter:description" content="Agentic AI systems, developer tools, and game development.">
+  <meta name="twitter:image" content="https://beshoyehab.github.io/Bishoy_Logo.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#0b0e0f">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Bishoy Ehab",
+    "url": "https://beshoyehab.github.io/",
+    "image": "https://beshoyehab.github.io/Bishoy_Logo.png",
+    "jobTitle": "Computer Science Student",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Faculty of Computers & Information Sciences, Ain Shams University"
+    },
+    "email": "mailto:beshoyehabhhmm@gmail.com",
+    "sameAs": [
+      "https://github.com/BeshoyEhab",
+      "https://www.linkedin.com/in/bishoyehab",
+      "https://www.youtube.com/@bishoy-dev",
+      "https://mostaql.com/u/beshoyehab"
+    ],
+    "knowsAbout": ["Agentic AI", "RAG", "Developer Tools", "Python", "Godot"]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -295,6 +343,64 @@
       font-weight: 500;
     }
 
+    /* experience */
+    .xp-list {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .xp-item {
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .xp-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .xp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .xp-head h3 {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xp-date {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .xp-org {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--signal);
+      margin-top: 4px;
+    }
+
+    .xp-desc {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 640px;
+    }
+
     /* projects */
     .proj {
       display: grid;
@@ -361,20 +467,34 @@
       max-width: 640px;
     }
 
-    .tags {
+    .proj-meta {
       margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
     }
 
-    .tag {
+    .proj-links {
+      margin-top: 6px;
       font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      padding: 3px 8px;
-      border-radius: 20px;
+      font-size: 12.5px;
+    }
+
+    .proj-links a {
+      color: var(--signal);
+      text-decoration: none;
+      border-bottom: 1px solid var(--signal-dim);
+      transition: .15s;
+    }
+
+    .proj-links a:hover {
+      border-color: var(--signal);
+    }
+
+    .proj-links .sep {
+      color: var(--line);
+      margin: 0 6px;
     }
 
     /* now */
@@ -474,8 +594,53 @@
       </div>
     </section>
 
+    <section id="experience">
+      <div class="eyebrow">02 — RUNTIME</div>
+      <h2>experience</h2>
+      <p class="lead">Internships, training, and community work — the processes running alongside coursework.</p>
+      <div class="xp-list">
+        <div class="xp-item">
+          <div class="xp-head">
+            <h3>NTI Summer Training — AI &amp; Freelance Track</h3>
+            <span class="xp-date">Summer 2026</span>
+          </div>
+          <div class="xp-org">National Telecommunication Institute · completed, 97.5%</div>
+          <p class="xp-desc">Built bilingual (Arabic/English) AI Q&amp;A assistants for Egyptian small businesses,
+            with tiered pricing packages. Completed applied modules on freelance pricing, project scoping, and
+            client proposals.</p>
+        </div>
+        <div class="xp-item">
+          <div class="xp-head">
+            <h3>Back-End AI Engineer Intern</h3>
+            <span class="xp-date">Jun 2026</span>
+          </div>
+          <div class="xp-org">FlyRank · Remote</div>
+          <p class="xp-desc">Built AI-powered back-end services for NLP and agentic workflows, integrating
+            multi-provider LLM APIs (Groq, Gemini, OpenRouter) into production pipelines.</p>
+        </div>
+        <div class="xp-item">
+          <div class="xp-head">
+            <h3>Vice Head, Resonance Committee</h3>
+            <span class="xp-date">2025 — present</span>
+          </div>
+          <div class="xp-org">Microsoft Student Partners – Ain Shams University</div>
+          <p class="xp-desc">Lead committee operations and coordinate technical workshops and community events on
+            campus.</p>
+        </div>
+        <div class="xp-item">
+          <div class="xp-head">
+            <h3>Participant, NASA Space Apps Challenge</h3>
+            <span class="xp-date">2024 &amp; 2025</span>
+          </div>
+          <div class="xp-org">Cairo &amp; Obour locations</div>
+          <p class="xp-desc">Competed twice in the global 48-hour hackathon, solving real-world problems with space
+            data in cross-functional teams.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="stack">
-      <div class="eyebrow">02 — MODIFIER</div>
+      <div class="eyebrow">03 — MODIFIER</div>
       <h2>signal chain / stack</h2>
       <p class="lead">The way I think about tools: raw input, something that shapes it, and what comes out the other
         end.</p>
@@ -505,60 +670,66 @@
           </ul>
         </div>
       </div>
-      <p style="margin-top:28px; font-family:var(--mono); font-size:12.5px; color:var(--muted); line-height:1.9;">
-        <b style="color:var(--text);">Skills:</b> Python · GDScript · SQL · FastAPI · LangGraph · MCP · RAG (BM25 +
-        embeddings) · Git · Linux/Bash · React/Vite · SQLite/PostgreSQL
-      </p>
     </section>
 
     <section id="projects">
-      <div class="eyebrow">03 — OUTPUT</div>
+      <div class="eyebrow">04 — OUTPUT</div>
       <h2>projects</h2>
       <p class="lead">A few of the strongest things I've built, and why I built them.</p>
 
       <div class="proj">
         <div class="status active">ACTIVE</div>
         <div>
-          <h3>hebbian-poc <span class="tag" style="border-color:var(--signal-dim); color:var(--signal);">private
-              repo</span></h3>
-          <p>A Hebbian knowledge graph where edges traversed during spreading activation get their weights updated —
-            plasticity happens at query time, not at indexing time. Most RAG systems only update on re-index; this tests
-            whether a graph can reinforce the paths it actually uses, closer to how biological memory works. ReAct loop,
-            fact-checking, hybrid retrieval, dream-consolidation, FastAPI + MCP server. ~13K lines.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span
-              class="tag">MCP</span><span class="tag">Knowledge Graphs</span></div>
-        </div>
-      </div>
-
-      <div class="proj">
-        <div class="status shipped">SHIPPED</div>
-        <div>
-          <h3><a href="https://github.com/BeshoyEhab/dot-man" target="_blank" rel="noopener">dot-man ↗</a> <span
-              class="tag">PyPI: dotman-git</span></h3>
+          <h3><a href="https://github.com/BeshoyEhab/dot-man" target="_blank" rel="noopener">dot-man ↗</a></h3>
           <p>A git-powered dotfile manager that treats each machine profile as a branch. Built after breaking my own
             configs too many times testing new Hyprland and Neovim setups — branch-per-profile means I can try something
             risky and switch back to a known-good state in one command. Published to PyPI, and I use it daily.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">CLI</span><span class="tag">PyPI</span>
-          </div>
+          <p class="proj-meta">Python · Click · Textual · PyPI: dotman-git</p>
+        </div>
+      </div>
+
+      <div class="proj">
+        <div class="status active">ACTIVE</div>
+        <div>
+          <h3><a href="https://github.com/BeshoyEhab/pro-mgr" target="_blank" rel="noopener">pro-mgr ↗</a></h3>
+          <p>The tool I built right after dot-man, once I got tired of cd-ing between five project folders and
+            re-activating venvs all day. It runs tasks across projects from wherever I am, auto-activates the right
+            environment, and switches dot-man's dotfile branch to match whatever I'm working on.</p>
+          <p class="proj-meta">Python · Click · Textual · SQLite · Watchdog</p>
         </div>
       </div>
 
       <div class="proj">
         <div class="status shipped">SHIPPED</div>
         <div>
-          <h3><a href="https://github.com/BeshoyEhab/AIRoadmapPlanner" target="_blank" rel="noopener">AIRoadmapPlanner
-              ↗</a></h3>
+          <h3>TimePlan</h3>
           <p>A learning-roadmap generator — React + Vite frontend, Gemini for planning. Grew out of building my own
             study roadmaps by hand and realizing that breaking a skill into ordered steps was something a model could
             help scaffold. One of the first things I shipped end to end.</p>
-          <div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">Gemini</span>
-          </div>
+          <p class="proj-meta">React · Vite · Tailwind · Gemini API</p>
+          <p class="proj-links">
+            <a href="https://ai-roadmap-planner.netlify.app" target="_blank" rel="noopener">demo ↗</a>
+            <span class="sep">·</span>
+            <a href="https://github.com/BeshoyEhab/AIRoadmapPlanner" target="_blank" rel="noopener">source ↗</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="proj">
+        <div class="status shipped">SHIPPED</div>
+        <div>
+          <h3><a href="https://github.com/BeshoyEhab/FastWriterPro" target="_blank" rel="noopener">FastWriterPro
+              ↗</a></h3>
+          <p>A cross-platform desktop writing app built in C++ and Qt — my first real push into native desktop
+            software after mostly living in the terminal and the browser. Rebuilding it around cleaner OOP structure
+            cut runtime overhead by about 30%.</p>
+          <p class="proj-meta">C++ · Qt Framework</p>
         </div>
       </div>
     </section>
 
     <section id="now">
-      <div class="eyebrow">04 — LOG</div>
+      <div class="eyebrow">05 — LOG</div>
       <h2>currently</h2>
       <div class="now-list">
         <div class="now-item"><span class="tick">›</span><span>Building</span><span class="desc">— toward a graduation
@@ -571,7 +742,7 @@
     </section>
 
     <footer id="contact">
-      <div class="eyebrow">05 — TERMINAL</div>
+      <div class="eyebrow">06 — TERMINAL</div>
       <h2>get in touch</h2>
       <p class="lead">Open to conversations about agentic systems, dev tools, or game dev. Reach out through any of
         these.</p>
