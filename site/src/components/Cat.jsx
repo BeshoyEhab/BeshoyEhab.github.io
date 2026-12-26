@@ -4,7 +4,7 @@ import { onFinished } from '../lib/played.js';
 // What the cat says about each game nobody played, and how to go there.
 const MISSED = [
   ['bookshop', 'My bot is still waiting for you.', 'Race my bot'],
-  ['dotman', 'My desktop is still broken.', 'Fix my desktop'],
+  ['dotman', 'Nobody pressed my button. Thank you.', 'Press it anyway'],
   ['fetch', 'Nobody made the coffee.', 'Make a coffee'],
   ['quantum', 'There is a coin on the Moon you never saw.', 'See the coin'],
   ['ecg', 'My classifier has nobody to race.', 'Race my classifier'],

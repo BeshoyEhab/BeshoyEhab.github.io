@@ -8,7 +8,7 @@ import title from '@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff
 import body from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import bold from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import BeatMySearch from '../components/BeatMySearch.jsx';
-import WhichSave from '../components/WhichSave.jsx';
+import DontPress from '../components/DontPress.jsx';
 import LinkCoins from '../components/LinkCoins.jsx';
 import OddBeat from '../components/OddBeat.jsx';
 import CoffeeOrder from '../components/CoffeeOrder.jsx';
@@ -19,7 +19,7 @@ import { exam, passed, answered, refused } from '../lib/exam.js';
 
 const projects = [
   ['bookshop', 'Bookshop bot', 'Beat my search'],
-  ['dotman', 'dot-man', 'Break this website'],
+  ['dotman', 'dot-man', "Don't press this"],
   ['quantum', 'Quantum-Emulator', 'A coin on the Moon'],
   ['ecg', 'ECG classifier', 'Race my classifier'],
   ['fetch', 'animated-fetch', 'Coffee in your terminal'],
@@ -122,7 +122,7 @@ const HOW = [
       </div>
 
       <section class="project" id="dotman">
-        <WhichSave client:idle />
+        <DontPress client:idle />
         <div class="real">
           <p class="lead">dot-man is an undo button for Linux.</p>
           <p>It saves how your desktop, terminal and editor are set up. Break something, and one command brings it back.</p>

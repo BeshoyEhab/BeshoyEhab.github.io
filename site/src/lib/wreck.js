@@ -1,12 +1,7 @@
 // Breaks the real page, and can put every piece back. A state is the list of things that are broken.
-export const WAYS = [
-  ['font', 'Change the font'],
-  ['flip', 'Turn it upside down'],
-  ['paint', 'Repaint it'],
-  ['cat', 'Let the cat in'],
-  ['gravity', 'Turn on gravity'],
-];
-const PARTS = 'h1, h2, h3, p, .btn, .card, .save, .bubble, .desktop, .strip, .planet, .mugs, .tile, dl, .panel';
+// In the order the button breaks them.
+export const WAYS = ['cat', 'font', 'paint', 'flip', 'gravity'];
+const PARTS = 'h1, h2, h3, p, .btn, .card, .save, .bubble, .strip, .planet, .mugs, .tile, dl, .panel';
 let fallen = [];
 
 // Everything drops to the floor of its slide and piles up on whatever landed first.
