@@ -197,12 +197,14 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 const slideOf = (hash) => slides.findIndex((s) => hash.length > 1 && s.contains(document.querySelector(hash)));
-for (const a of links) {
+const jumps = [...links, ...main.querySelectorAll('a[href="#work"]')];
+for (const a of jumps) {
   a.addEventListener('click', (e) => {
     if (!wide.matches) return;
     e.preventDefault();
     history.replaceState(null, '', a.hash);
     go(slideOf(a.hash));
+    if (!links.includes(a)) document.querySelector(a.hash).focus({ preventScroll: true }); // Tab carries on from there
   });
 }
 
@@ -216,6 +218,6 @@ addEventListener('focusin', (e) => {
 measure();
 new ResizeObserver(measure).observe(main);
 addEventListener('resize', () => { measure(); if (wide.matches) go(rest, false, 'instant'); });
-if (wide.matches && links.some((a) => a.hash === location.hash)) go(slideOf(location.hash), false, 'instant');
+if (wide.matches && jumps.some((a) => a.hash === location.hash)) go(slideOf(location.hash), false, 'instant');
 look();
 tuck();
