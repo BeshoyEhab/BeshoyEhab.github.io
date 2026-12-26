@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState } from 'react';
+import { calm, useArrive } from '../lib/arrive.js';
+import { finished } from '../lib/played.js';
+import { teleport } from '../lib/teleport.js';
+
+const Earth = () => <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2f55e8" /><path fill="#8fe388" d="M12 30Q26 8 44 10Q50 22 36 28Q34 42 20 44Q12 40 12 30ZM62 12Q84 18 92 40Q88 54 78 46Q64 40 62 12ZM24 66Q40 58 48 74Q50 88 38 92Q24 86 24 66ZM70 68Q84 62 88 66Q82 82 70 86Q62 78 70 68Z" /><circle className="edge" cx="50" cy="50" r="48" /></svg>;
+const Moon = () => <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dfe3ea" /><g fill="#b4bcc9"><circle cx="22" cy="34" r="9" /><circle cx="76" cy="20" r="7" /><circle cx="84" cy="62" r="8" /><circle cx="30" cy="82" r="7" /><circle cx="62" cy="88" r="5" /><circle cx="44" cy="12" r="4" /></g><circle className="edge" cx="50" cy="50" r="48" /></svg>;
+const Ring = () => <svg className="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="60" /></svg>;
+// It winks, so you can tell when it is mirrored.
+const Cat = () => (
+  <svg viewBox="0 0 100 90"><path className="head" d="M12 8 34 24H66L88 8V56Q88 84 50 84T12 56Z" />
+    <circle cx="35" cy="48" r="7" /><path className="line" d="M57 49Q65 42 73 49" /><path className="line" d="M42 63Q46 69 50 63Q54 69 58 63" /></svg>
+);
+const flip = (turn, mirror) => `scale(${mirror ? -1 : 1}, ${turn ? -1 : 1})`;
+const wrong = (turn, mirror) => (turn && mirror ? 'upside down and mirrored' : turn ? 'upside down' : 'mirrored');
+
+export default function Teleport() {
+  const [stage, setStage] = useState('home'); // home, sending, box, notes, fix, open
+  const [tilt, setTilt] = useState(18);
+  const [trip, setTrip] = useState({}); // what the two measurements on Earth said
+  const [turn, setTurn] = useState(false); // the repairs you made
+  const [mirror, setMirror] = useState(false);
+  const [read, setRead] = useState(false); // did you wait for the notes?
+  const [hop, setHop] = useState(false);
+  const root = useRef(null);
+  const heading = useRef(null);
+  const timer = useRef(0);
+
+  useArrive(root, () => setHop(true));
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (stage === 'open') heading.current?.focus({ preventScroll: true }); }, [stage]);
+  const later = (next, ms) => { clearTimeout(timer.current); timer.current = setTimeout(setStage, calm() ? 0 : ms, next); };
+
+  function send() {
+    setHop(false); setTurn(false); setMirror(false); setRead(false);
+    setTrip(teleport(tilt));
+    setStage('sending');
+    later('box', 1300);
+  }
+  function getNotes() { setRead(true); setStage('notes'); later('fix', 1300); }
+  // What is still wrong with the cat after your repairs.
+  const turned = trip.turn !== turn;
+  const mirrored = trip.mirror !== mirror;
+  const safe = !turned && !mirrored;
+  function open() {
+    setStage('open');
+    if (safe) finished('quantum', 'teleported my cat');
+  }
+  function home() { setStage('home'); setTilt((Math.random() < 0.5 ? -1 : 1) * (12 + Math.round(Math.random() * 18))); }
+
+  const TEXT = {
+    home: ['Teleport my cat to the Moon.', 'No rocket and no copy. Only quantum.'],
+    sending: ['Teleporting...', 'Hold on, cat.'],
+    box: ['The cat is in the box.', 'But it may be upside down, or mirrored, or both. The notes on how to fix it are still on Earth.'],
+    notes: ['The notes are on their way.', 'They travel like any message, so this is never faster than light.'],
+    fix: ['The notes are here.', trip.turn || trip.mirror ? `They say: ${[trip.turn && 'turn it over', trip.mirror && 'mirror it'].filter(Boolean).join(' and ')}.` : 'They say: leave it as it is. Lucky cat.'],
+    open: safe
+      ? ['My cat is on the Moon!', read ? 'And it left Earth, because quantum things can be moved but never copied. Labs really do this, with particles instead of cats.' : 'You opened it without the notes and got lucky. That works one time in four.']
+      : ['Oh no, my cat.', `It came out ${wrong(turned, mirrored)}. ${read ? 'Do exactly what the notes say.' : 'The notes would have told you how to fix it.'}`],
+  };
+  const [title, text] = TEXT[stage];
+  const boxed = ['box', 'notes', 'fix'].includes(stage);
+
+  return (
+    <div className="which" ref={root}>
+      <div className="screen">
+        <div className={`worlds ${stage === 'home' || stage === 'open' ? '' : 'linked'}`} aria-hidden="true">
+          <div className="planet"><Ring /><Earth />
+            {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : hop ? 'hop' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Cat /></div></div>}
+            <strong>{stage === 'home' ? 'My cat' : stage === 'sending' ? 'Bye' : 'No cat'}</strong></div>
+          <div className="planet"><Ring /><Moon />
+            {(boxed || stage === 'sending') && <div className={`rider crate ${stage === 'sending' ? 'coming' : ''}`}><div style={{ transform: flip(turn, mirror) }}>?</div></div>}
+            {stage === 'open' && <div className="rider landed"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Cat /></div></div>}
+            <strong>{stage === 'open' ? (safe ? 'My cat' : 'My poor cat') : boxed ? 'Some cat' : 'The Moon'}</strong></div>
+          {stage === 'notes' && <><i className="memo one">1</i><i className="memo two">2</i></>}
+        </div>
+      </div>
+      <div className="play">
+        <h2 ref={heading} tabIndex={-1}>{title}</h2>
+        <p role="status">{text}</p>
+        <div className="row">
+          {(stage === 'home' || stage === 'sending') && <button className="btn main" aria-disabled={stage !== 'home'} onClick={() => stage === 'home' && send()}>Teleport it</button>}
+          {(stage === 'box' || stage === 'notes') && <button className="btn main" aria-disabled={stage !== 'box'} onClick={() => stage === 'box' && getNotes()}>Get the notes</button>}
+          {stage === 'fix' && <><button className="btn" aria-pressed={turn} onClick={() => setTurn(!turn)}>Turn it over</button><button className="btn" aria-pressed={mirror} onClick={() => setMirror(!mirror)}>Mirror it</button></>}
+          {boxed && <button className={`btn ${stage === 'fix' ? 'main' : ''}`} aria-disabled={stage === 'notes'} onClick={() => stage !== 'notes' && open()}>{stage === 'fix' ? 'Open the box' : 'Just open it'}</button>}
+          {stage === 'open' && <button className="btn main" onClick={home}>{safe ? 'Bring it back' : 'Try again'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import body from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal
 import bold from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import BeatMySearch from '../components/BeatMySearch.jsx';
 import DontPress from '../components/DontPress.jsx';
-import LinkCoins from '../components/LinkCoins.jsx';
+import Teleport from '../components/Teleport.jsx';
 import OddBeat from '../components/OddBeat.jsx';
 import CoffeeOrder from '../components/CoffeeOrder.jsx';
 import Cat from '../components/Cat.jsx';
@@ -20,7 +20,7 @@ import { exam, passed, answered, refused } from '../lib/exam.js';
 const projects = [
   ['bookshop', 'Bookshop bot', 'Beat my search'],
   ['dotman', 'dot-man', "Don't press this"],
-  ['quantum', 'Quantum-Emulator', 'A coin on the Moon'],
+  ['quantum', 'Quantum-Emulator', 'Teleport my cat'],
   ['ecg', 'ECG classifier', 'Race my classifier'],
   ['fetch', 'animated-fetch', 'Coffee in your terminal'],
 ];
@@ -131,10 +131,10 @@ const HOW = [
       </section>
 
       <section class="project" id="quantum">
-        <LinkCoins client:idle />
+        <Teleport client:idle />
         <div class="real">
           <p class="lead">Quantum-Emulator runs real quantum programs, written in plain Python.</p>
-          <p>These coins are one of them. No quantum library, just NumPy.</p>
+          <p>Teleporting is one of them. No quantum library, just NumPy.</p>
           <div class="row"><button class="btn" data-how="quantum">How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`}>See the code</a></div>
         </div>
       </section>

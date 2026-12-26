@@ -6,7 +6,7 @@ const MISSED = [
   ['bookshop', 'My bot is still waiting for you.', 'Race my bot'],
   ['dotman', 'Nobody pressed my button. Thank you.', 'Press it anyway'],
   ['fetch', 'Nobody made the coffee.', 'Make a coffee'],
-  ['quantum', 'There is a coin on the Moon you never saw.', 'See the coin'],
+  ['quantum', 'My other cat is waiting to see the Moon.', 'Teleport it'],
   ['ecg', 'My classifier has nobody to race.', 'Race my classifier'],
 ];
 const LINES = [
