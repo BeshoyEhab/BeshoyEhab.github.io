@@ -1,0 +1,172 @@
+---
+import '@fontsource/bowlby-one/latin-400.css';
+import '@fontsource/source-sans-3/latin-400.css';
+import '@fontsource/source-sans-3/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/site.css';
+import BeatMySearch from '../components/BeatMySearch.jsx';
+import WhichSave from '../components/WhichSave.jsx';
+import LinkCoins from '../components/LinkCoins.jsx';
+import OddBeat from '../components/OddBeat.jsx';
+import CoffeeOrder from '../components/CoffeeOrder.jsx';
+import Cat from '../components/Cat.jsx';
+import Copy from '../components/Copy.jsx';
+
+const projects = [
+  ['bookshop', 'Bookshop bot', 'Beat my search'],
+  ['dotman', 'dot-man', 'Undo for your desktop'],
+  ['quantum', 'Quantum-Emulator', 'A coin on the Moon'],
+  ['ecg', 'ECG classifier', 'Race my classifier'],
+  ['fetch', 'animated-fetch', 'Coffee in your terminal'],
+];
+const gh = 'https://github.com/BeshoyEhab';
+const site = 'https://beshoyehab.github.io/';
+const about = "Bishoy Ehab builds chatbots that admit when they don't know, and tools for people who break their own computers.";
+const more = [
+  ['TechNest chat', 'A chat widget for a demo electronics shop. It answers from the catalog, or says it doesn\'t know.', `${gh}/technest-rag-widget`, 'bookshop'],
+  ['wifi-tracker', 'Shows which app is eating your data, and warns you before it runs out.', `${gh}/wifi-tracker`, 'quantum'],
+  ['pro-mgr', 'Runs any project\'s tasks from any folder.', `${gh}/pro-mgr`, 'dotman'],
+  ['dots-hyprland', 'Someone else\'s Linux desktop. Six of my pull requests are merged into it.', 'https://github.com/end-4/dots-hyprland/pulls?q=is%3Apr+author%3ABeshoyEhab+is%3Amerged', 'fetch'],
+  ['TimePlan', 'Plans what you should study next, with Gemini.', `${gh}/AIRoadmapPlanner`, 'ecg'],
+  ['FastWriterPro', 'A text editor that finishes your words, in C++.', `${gh}/FastWriterPro`, 'right'],
+];
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Bishoy Ehab', url: site, jobTitle: 'AI and back-end developer',
+  address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Ain Shams University' },
+  sameAs: [gh, 'https://www.linkedin.com/in/bishoyehab', 'https://mostaql.com/u/beshoyehab'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bishoy Ehab, AI and back-end developer in Cairo</title>
+    <meta name="description" content={about} />
+    <link rel="canonical" href={site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={site} />
+    <meta property="og:title" content="Bishoy Ehab, AI and back-end developer in Cairo" />
+    <meta property="og:description" content={about} />
+    <meta property="og:image" content={`${site}og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bishoy Ehab's portfolio, with a game: can you search better than my bot?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <meta name="theme-color" content="#E4ECF4" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <main>
+      <div class="first">
+    <header class="slim">
+      <a id="home-link" href="#bookshop">Bishoy Ehab</a>
+      <nav aria-label="Quick links">
+        <a href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a><a href={gh}>GitHub</a><a href="mailto:beshoyehabhhmm@gmail.com">Email</a>
+      </nav>
+    </header>
+      <div class="hero">
+        <div class="intro">
+          <h1>Bishoy Ehab</h1>
+          <p class="lead">I make chatbots that admit when they don't know, and tools for people who break their own computers.</p>
+          <p>Fourth-year computer science student at Ain Shams University in Cairo, looking for an AI or back-end internship or junior role.</p>
+          <nav class="row" aria-label="Main links">
+            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a>
+            <a class="btn" href={gh}>GitHub</a>
+            <a class="btn" href="mailto:beshoyehabhhmm@gmail.com">Email</a>
+          </nav>
+          <p class="note">The game uses the same search as my <a href={`${gh}/nilebooks-telegram-bot`}>Telegram bookshop bot</a>.</p>
+        </div>
+        <section class="stage" id="bookshop" aria-label="Bookshop bot">
+          <BeatMySearch client:load />
+        </section>
+      </div>
+      </div>
+
+      <section class="project" id="dotman">
+        <WhichSave client:idle />
+        <div class="real">
+          <p class="lead">dot-man saves every version of your setup. One command takes you back.</p>
+          <p>Each setup is a git branch. 13 releases on PyPI.</p>
+          <div class="row"><a class="btn" href={`${gh}/dot-man`}>See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/">Get it on PyPI</a></div>
+        </div>
+      </section>
+
+      <section class="project" id="quantum">
+        <LinkCoins client:idle />
+        <div class="real">
+          <p class="lead">Quantum-Emulator runs real quantum programs, written in plain Python.</p>
+          <p>These coins are one of them. No quantum library, just NumPy.</p>
+          <div class="row"><a class="btn" href={`${gh}/Quantum-Emulator`}>See the code</a></div>
+        </div>
+      </section>
+
+      <section class="project" id="ecg">
+        <OddBeat client:idle />
+        <div class="real">
+          <p class="lead">ECG classifier sorts heartbeats, and never gets tired.</p>
+          <p>A team project in Python. It learned from recorded heartbeats. This is a game, not medical advice.</p>
+          <div class="row"><a class="btn" href={`${gh}/ECG-Project`}>See the code</a></div>
+        </div>
+      </section>
+
+      <section class="project" id="fetch">
+        <CoffeeOrder client:idle />
+        <div class="real">
+          <p class="lead">animated-fetch puts a coffee mug, or anything you draw, in your terminal.</p>
+          <p>The <a href={`${gh}/animated-fetch-gallery`}>gallery</a> adds more mugs, Pac-Man and Asteroids.</p>
+          <div class="row"><a class="btn" href={`${gh}/animated-fetch`}>See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/">Get it on PyPI</a></div>
+        </div>
+      </section>
+
+      <section class="about more" id="more">
+        <h2>More things I made</h2>
+        <ul class="tiles">
+          {more.map(([name, line, url, colour]) => <li><a class={`tile ${colour}`} href={url}><strong>{name}</strong><span>{line}</span></a></li>)}
+        </ul>
+      </section>
+
+      <section class="about">
+        <div>
+          <h2>Where I've worked</h2>
+          <dl>
+            <dt>Back-End AI Engineer Intern, FlyRank</dt>
+            <dd>June 2026, remote. Built back-end services for NLP and agent workflows, using LLM APIs from Groq, Gemini and OpenRouter.</dd>
+            <dt>AI and Freelance trainee, National Telecommunication Institute</dt>
+            <dd>Summer 2026. Built question-answering assistants in Arabic and English for small businesses in Egypt. Finished with 97.5%.</dd>
+            <dt>Vice Head of the Resonance Committee, Microsoft Student Partners at Ain Shams</dt>
+            <dd>2025 to June 2026. I led committee operations and coordinated technical workshops and campus events.</dd>
+          </dl>
+        </div>
+        <div>
+          <h2>What I work with</h2>
+          <p>Mostly Python. For AI work I use LangGraph, FastAPI, MCP servers, and retrieval that combines BM25 with embeddings. I also write SQL, Bash, C++ and GDScript, and I run Arch Linux.</p>
+          <h2>Where I study</h2>
+          <p>Computer science at Ain Shams University, finishing in 2027. I also joined the 48-hour NASA Space Apps hackathon in 2024 and 2025.</p>
+        </div>
+      </section>
+
+      <footer class="contact">
+        <div>
+          <h2>Say hello</h2>
+          <p><a class="mail" href="mailto:beshoyehabhhmm@gmail.com">beshoyehabhhmm@gmail.com</a></p>
+          <p>I'm looking for an AI or back-end internship or junior role, and I build chatbots for shops on <a href="https://mostaql.com/u/beshoyehab">Mostaql</a>. You can also call <a href="tel:+201277083239">+20 127 708 3239</a>.</p>
+          <div class="row">
+            <Copy client:idle text="beshoyehabhhmm@gmail.com" label="Copy my email" />
+            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a>
+            <a class="btn" href="https://www.linkedin.com/in/bishoyehab">LinkedIn</a>
+            <a class="btn" href={gh}>GitHub</a>
+          </div>
+        </div>
+        <Cat client:idle />
+      </footer>
+    </main>
+    <nav class="dock" aria-label="Projects">
+      {projects.map(([id, name, line]) => <a href={`#${id}`} class={id}><strong>{name}</strong><span>{line}</span></a>)}
+    </nav>
+    <script>import '../lib/deck.js';</script>
+  </body>
+</html>
