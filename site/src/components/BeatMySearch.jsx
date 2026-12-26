@@ -125,7 +125,7 @@ export default function BeatMySearch() {
             <p>A <a href="https://github.com/BeshoyEhab/nilebooks-telegram-bot">Telegram bot</a> for a demo bookshop and
               a <a href="https://github.com/BeshoyEhab/technest-rag-widget">website widget</a> for a demo electronics store.
               They search products and store policies with BM25, then Groq or Gemini writes the reply. Built with Python.</p>
-            <button className="btn" onClick={restart}>Play again</button>
+            <div className="row"><button className="btn" onClick={restart}>Play again</button><button className="btn" data-how="bookshop">How it works</button><button className="btn" data-how="test">See its test</button></div>
           </div>
         </div>
         <FoolIt />

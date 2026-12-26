@@ -99,6 +99,11 @@ function decide() {
 }
 
 addEventListener('wheel', (e) => {
+  const panel = document.querySelector('dialog[open]');
+  if (panel) { // the page behind an open panel stays where it is
+    if (!panel.contains(e.target) || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
+    return;
+  }
   if (!wide.matches || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const now = performance.now();
   const size = Math.abs(e.deltaY);
@@ -144,7 +149,7 @@ addEventListener('wheel', (e) => {
 const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
 addEventListener('keydown', (e) => {
   let way = KEYS[e.key];
-  if (!way || !wide.matches || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!way || !wide.matches || document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('button, a'))) return;
   if (e.key === ' ' && e.shiftKey) way = -1;
   // Holding a key down doesn't run through the slides.

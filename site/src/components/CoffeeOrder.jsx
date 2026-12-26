@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { calm, useArrive } from '../lib/arrive.js';
+import { useArrive } from '../lib/arrive.js';
 import Copy from './Copy.jsx';
+import Mug from './Mug.jsx';
+import MugMaker from './MugMaker.jsx';
 import { finished } from '../lib/played.js';
 
 const ROWS = {
@@ -31,7 +33,7 @@ const invite = (before) => CUSTOMERS.map((list, i) => {
   return others[Math.floor(Math.random() * others.length)];
 });
 const START = { view: 'side', steam: 'true', logo: 'python' };
-const file = (m) => `/mugs/${m.view}-${m.steam}-${m.logo}.gif`;
+const label = (m) => `A coffee mug drawn in a terminal: ${ROWS.view.find(([v]) => v === m.view)[1].toLowerCase()}, ${m.steam === 'true' ? 'hot' : 'cold'}, ${m.logo === 'none' ? 'no logo' : `${m.logo} logo`}`;
 
 export default function CoffeeOrder() {
   const [orders, setOrders] = useState(CUSTOMERS.map((list) => list[0]));
@@ -40,6 +42,7 @@ export default function CoffeeOrder() {
   const [mug, setMug] = useState(START);
   const [say, setSay] = useState('');
   const [served, setServed] = useState(false);
+  const [making, setMaking] = useState(false); // the free mug maker
   const [shelf, setShelf] = useState([]); // every mug served so far
   const root = useRef(null);
   const heading = useRef(null);
@@ -48,6 +51,7 @@ export default function CoffeeOrder() {
 
   const order = orders[n];
   const last = served && n === ROUNDS - 1;
+  const install = `pip install animated-fetch${['python', 'none'].includes(mug.logo) ? '' : ' animated-fetch-gallery'}`; // the other logos live in the gallery
   const command = `animated-fetch --art mug${Object.keys(ROWS).filter((k) => mug[k] !== START[k]).map((k) => ` -o ${k}=${mug[k]}`).join('')}`;
 
   // The mug turns through its three views once, to show that it can.
@@ -68,24 +72,27 @@ export default function CoffeeOrder() {
     if (wrong) setSay(order.hints[wrong]);
     else { setSay(''); setServed(true); setShelf([...shelf, mug]); if (n === ROUNDS - 1) finished('fetch', 'served three coffees'); }
   }
+  function make() { touch(); setSay(''); setMaking(true); }
+  function back() { setMaking(false); setMug(START); setServed(false); setN(0); setShelf([]); setOrders(invite(orders)); }
   function next() { setServed(false); setN(last ? 0 : n + 1); if (last) { setMug(START); setShelf([]); setOrders(invite(orders)); } }
 
   return (
     <div className="which" ref={root}>
       <div className="screen">
         <div className="mugs">
-          <Mug mug={mug} />
+          <Mug mug={mug} label={label(mug)} />
           <code>{command}</code>
-          <div className="shelf" aria-hidden="true">{orders.map((o, i) => <span key={o.says}>{shelf[i] && <Mug mug={shelf[i]} />}</span>)}</div>
+          <div className="shelf" aria-hidden="true">{orders.map((o, i) => <span key={o.says}>{shelf[i] && <Mug mug={shelf[i]} still />}</span>)}</div>
         </div>
       </div>
-      <div className="play">
+      {making ? <MugMaker rows={ROWS} mug={mug} choose={choose} command={`${install} && ${command}`} back={back} /> : <div className="play">
         <h2 ref={heading} tabIndex={-1}>{last ? 'Three happy customers.' : served ? order.happy : 'What does this customer want?'}</h2>
         {served ? (
           <>
-            <p>{last ? `${order.happy} You just wrote three real commands. Install it, paste one, and the mug is in your terminal.` : 'And that was a real command. It works in any terminal.'}</p>
+            <p>{last ? `${order.happy} You just wrote three real commands. Now make a mug for yourself.` : 'And that was a real command. It works in any terminal.'}</p>
             <div className="row">
-              {last && <Copy text={`pip install animated-fetch && ${command}`} label="Copy the last one" />}
+              {last && <button className="btn main" onClick={make}>Make my own mug</button>}
+              {last && <Copy text={`${install} && ${command}`} label="Copy the last one" />}
               <button className="btn" onClick={next}>{last ? 'Open again' : 'Next customer'}</button>
             </div>
           </>
@@ -97,31 +104,10 @@ export default function CoffeeOrder() {
                 {ROWS[k].map(([v, name]) => <button key={v} className="btn" aria-pressed={mug[k] === v} onClick={() => choose(k, v)}>{name}</button>)}
               </div>
             ))}
-            <div className="row serve"><button className="btn main" onClick={serve}>Serve it</button><p role="status">{say}</p></div>
+            <div className="row serve"><button className="btn main" onClick={serve}>Serve it</button>{!say && <button className="btn" onClick={make}>Just make my own</button>}<p role="status">{say}</p></div>
           </>
         )}
-      </div>
+      </div>}
     </div>
   );
-}
-
-// People who asked for less motion get the first frame, drawn once.
-function Mug({ mug }) {
-  const canvas = useRef(null);
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(calm()), []);
-  useEffect(() => {
-    if (!still) return;
-    const img = new Image();
-    img.onload = () => {
-      const el = canvas.current;
-      if (!el) return;
-      el.width = img.naturalWidth; // the mugs come in two shapes, and this also clears the old one
-      el.height = img.naturalHeight;
-      el.getContext('2d').drawImage(img, 0, 0);
-    };
-    img.src = file(mug);
-  }, [still, mug]);
-  const alt = `A coffee mug drawn in terminal characters: ${Object.keys(ROWS).map((k) => ROWS[k].find(([v]) => v === mug[k])[1].toLowerCase()).join(', ')}`;
-  return still ? <canvas ref={canvas} width="320" height="352" role="img" aria-label={alt} /> : <img src={file(mug)} width="320" height="352" alt={alt} />;
 }

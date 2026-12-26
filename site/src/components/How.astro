@@ -1,0 +1,9 @@
+---
+// The short story behind a project: three facts, one of them about what goes wrong.
+const { of, name, facts } = Astro.props;
+---
+<dialog class={`how ${of}`} id={`how-${of}`} aria-labelledby={`how-${of}-title`}>
+  <h2 id={`how-${of}-title`} tabindex="-1" autofocus>How {name} works</h2>
+  <dl>{facts.map(([title, text]) => <><dt>{title}</dt><dd>{text}</dd></>)}</dl>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>

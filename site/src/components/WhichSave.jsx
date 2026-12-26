@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
+import Break from './Break.jsx';
 
 // Always the same six saves, in the same order. The first three work.
 const SAVES = [
@@ -29,6 +30,7 @@ function Desktop({ look, time, broken }) {
 
 export default function WhichSave() {
   const [at, setAt] = useState(NOW);
+  const [breaking, setBreaking] = useState(false);
   const [chosen, setChosen] = useState(null); // the save someone asked to go back to
   const screen = useRef(null);
   const timer = useRef(0);
@@ -73,7 +75,7 @@ export default function WhichSave() {
 
   let say = 'One of these saves still works and has the cat. Press it.';
   if (chosen !== null && !there) say = at > chosen ? 'Rewinding...' : 'Going forward...';
-  else if (fixed) say = 'Back to the last good one, cat included. This is the real command:';
+  else if (fixed) say = 'That is dot-man. It saved your setup, and this one command brought it back:';
   else if (there) say = at < LAST_GOOD ? 'It works, but the cat is gone. You went too far.' : at === NOW ? 'That is the broken one. Go back further.' : 'Still broken. Go back further.';
 
   return (
@@ -93,7 +95,8 @@ export default function WhichSave() {
           ))}
         </ol>
         <p role="status">{say}</p>
-        {fixed && <code className="command">dot-man navigate c83e5f0</code>}
+        {fixed && !breaking && <code className="command">dot-man navigate c83e5f0</code>}
+        <Break open={breaking} won={fixed} onOpen={() => setBreaking(true)} />
       </div>
     </div>
   );

@@ -4,6 +4,9 @@ import '@fontsource/source-sans-3/latin-400.css';
 import '@fontsource/source-sans-3/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/site.css';
+import title from '@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2?url';
+import body from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
+import bold from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import BeatMySearch from '../components/BeatMySearch.jsx';
 import WhichSave from '../components/WhichSave.jsx';
 import LinkCoins from '../components/LinkCoins.jsx';
@@ -11,10 +14,12 @@ import OddBeat from '../components/OddBeat.jsx';
 import CoffeeOrder from '../components/CoffeeOrder.jsx';
 import Cat from '../components/Cat.jsx';
 import Copy from '../components/Copy.jsx';
+import Exam from '../components/Exam.jsx';
+import { exam, passed, answered, refused } from '../lib/exam.js';
 
 const projects = [
   ['bookshop', 'Bookshop bot', 'Beat my search'],
-  ['dotman', 'dot-man', 'Undo for your desktop'],
+  ['dotman', 'dot-man', 'Break this website'],
   ['quantum', 'Quantum-Emulator', 'A coin on the Moon'],
   ['ecg', 'ECG classifier', 'Race my classifier'],
   ['fetch', 'animated-fetch', 'Coffee in your terminal'],
@@ -36,6 +41,34 @@ const person = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Ain Shams University' },
   sameAs: [gh, 'https://www.linkedin.com/in/bishoyehab', 'https://mostaql.com/u/beshoyehab'],
 };
+import How from '../components/How.astro';
+const HOW = [
+  { of: 'bookshop', name: 'the bookshop bot', facts: [
+    ['No giant AI model for searching', 'It counts matching words, and rare words count more. It starts in seconds and there is nothing big to download.'],
+    ['It can say no', "A score under 2.0 means it doesn't know, so it says so instead of making up a book."],
+    ['What goes wrong', 'Ask for your money back and the search finds used books. So a language model reads the top three before it answers.'],
+  ] },
+  { of: 'dotman', name: 'dot-man', facts: [
+    ['What it saves', 'On Linux, your wallpaper, terminal and editor are set up by small text files spread all over your computer. dot-man finds them and keeps them together.'],
+    ['Why git', 'Each setup is a git branch, one for home and one for work. Git already knows how to save, compare and go back, so I built on that.'],
+    ['The hard part', 'Those files often hide passwords. dot-man finds them and locks them in an encrypted vault on your computer before it saves anything.'],
+  ] },
+  { of: 'quantum', name: 'Quantum-Emulator', facts: [
+    ['Written by hand', 'It has its own small programming language. The gates, the measuring and the language itself are all in the code, following a textbook.'],
+    ['Why it stops at 20 qubits', 'Every extra qubit doubles the numbers to keep track of. At 20 that is already a million.'],
+    ['What it can run', '17 example programs, from a quantum dice to teleportation.'],
+  ] },
+  { of: 'ecg', name: 'the ECG classifier', facts: [
+    ['One method was not enough', 'The first one got 98.65% on one kind of odd heartbeat and about half on another. So we used a different method for each kind.'],
+    ['An honest test', 'We kept the test heartbeats apart from the ones it learned from. Mixing them gives a better score that is not true.'],
+    ['What goes wrong', 'It missed 8 of 594, and all 8 have a double spike. You raced it on one of those.'],
+  ] },
+  { of: 'fetch', name: 'animated-fetch', facts: [
+    ['Not a picture', 'The mug is drawn from shapes, so it fits a small terminal or a huge one. That is why you can download it at any size.'],
+    ['Real steam', 'The steam is a small simulation, a little different every time.'],
+    ['The hard part', 'To loop, the steam has to end exactly where it started. So it runs in circles until both ends match.'],
+  ] },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -56,6 +89,8 @@ const person = {
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <meta name="theme-color" content="#E4ECF4" />
+    {/* Asked for early, so the page doesn't jump when the letters arrive. */}
+    {[title, body, bold].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
@@ -72,13 +107,13 @@ const person = {
         <div class="intro">
           <h1>Bishoy Ehab</h1>
           <p class="lead">I make chatbots that admit when they don't know, and tools for people who break their own computers.</p>
-          <p>Fourth-year computer science student at Ain Shams University in Cairo, looking for an AI or back-end internship or junior role.</p>
+          <p>Fourth-year computer science student at Ain Shams University in Cairo. I interned at FlyRank as a back-end AI engineer. Now I'm looking for an AI or back-end internship or junior role.</p>
           <nav class="row" aria-label="Main links">
             <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a>
             <a class="btn" href={gh}>GitHub</a>
             <a class="btn" href="mailto:beshoyehabhhmm@gmail.com">Email</a>
           </nav>
-          <p class="note">The game uses the same search as my <a href={`${gh}/nilebooks-telegram-bot`}>Telegram bookshop bot</a>.</p>
+          <p class="note">The game uses the same search as my <a href={`${gh}/nilebooks-telegram-bot`}>Telegram bookshop bot</a>. It got {passed} of {exam.length} test questions right. <button class="plain" data-how="test">See the test</button> or <button class="plain" data-how="bookshop">how it works</button></p>
         </div>
         <section class="stage" id="bookshop" aria-label="Bookshop bot">
           <BeatMySearch client:load />
@@ -89,9 +124,9 @@ const person = {
       <section class="project" id="dotman">
         <WhichSave client:idle />
         <div class="real">
-          <p class="lead">dot-man saves every version of your setup. One command takes you back.</p>
-          <p>Each setup is a git branch. 13 releases on PyPI.</p>
-          <div class="row"><a class="btn" href={`${gh}/dot-man`}>See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/">Get it on PyPI</a></div>
+          <p class="lead">dot-man is an undo button for Linux.</p>
+          <p>It saves how your desktop, terminal and editor are set up. Break something, and one command brings it back.</p>
+          <div class="row"><button class="btn" data-how="dotman">How it works</button><a class="btn" href={`${gh}/dot-man`}>See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/">Get it on PyPI</a></div>
         </div>
       </section>
 
@@ -100,7 +135,7 @@ const person = {
         <div class="real">
           <p class="lead">Quantum-Emulator runs real quantum programs, written in plain Python.</p>
           <p>These coins are one of them. No quantum library, just NumPy.</p>
-          <div class="row"><a class="btn" href={`${gh}/Quantum-Emulator`}>See the code</a></div>
+          <div class="row"><button class="btn" data-how="quantum">How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`}>See the code</a></div>
         </div>
       </section>
 
@@ -109,7 +144,7 @@ const person = {
         <div class="real">
           <p class="lead">ECG classifier sorts heartbeats, and never gets tired.</p>
           <p>A team project in Python. It learned from recorded heartbeats. This is a game, not medical advice.</p>
-          <div class="row"><a class="btn" href={`${gh}/ECG-Project`}>See the code</a></div>
+          <div class="row"><button class="btn" data-how="ecg">How it works</button><a class="btn" href={`${gh}/ECG-Project`}>See the code</a></div>
         </div>
       </section>
 
@@ -118,7 +153,7 @@ const person = {
         <div class="real">
           <p class="lead">animated-fetch puts a coffee mug, or anything you draw, in your terminal.</p>
           <p>The <a href={`${gh}/animated-fetch-gallery`}>gallery</a> adds more mugs, Pac-Man and Asteroids.</p>
-          <div class="row"><a class="btn" href={`${gh}/animated-fetch`}>See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/">Get it on PyPI</a></div>
+          <div class="row"><button class="btn" data-how="fetch">How it works</button><a class="btn" href={`${gh}/animated-fetch`}>See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/">Get it on PyPI</a></div>
         </div>
       </section>
 
@@ -167,6 +202,23 @@ const person = {
     <nav class="dock" aria-label="Projects">
       {projects.map(([id, name, line]) => <a href={`#${id}`} class={id}><strong>{name}</strong><span>{line}</span></a>)}
     </nav>
-    <script>import '../lib/deck.js';</script>
+    {HOW.map((h) => <How {...h} />)}
+    <dialog class="how bookshop test" id="how-test" aria-labelledby="how-test-title">
+      <h2 id="how-test-title" tabindex="-1" autofocus>My bot's search got {passed} of {exam.length}</h2>
+      <p>The questions and their right answers were written before the search ran. Press a square to see what it did.</p>
+      <Exam client:idle />
+      <dl>
+        <dt>Questions the shop can answer: {answered}</dt>
+        <dd>Right means the answer is in the top three, because the language model reads all three.</dd>
+        <dt>Questions it can't answer: {refused}</dt>
+        <dd>Right means it said it doesn't know.</dd>
+        <dt>Why it misses</dt>
+        <dd>It matches words, not meaning. "Where is your shop?" finds nothing, because the bookshop calls itself a store.</dd>
+        <dt>What this leaves out</dt>
+        <dd>Only the search was tested, not the replies the language model writes.</dd>
+      </dl>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </dialog>
+    <script>import '../lib/deck.js'; import '../lib/how.js';</script>
   </body>
 </html>
