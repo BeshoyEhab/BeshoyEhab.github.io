@@ -11,7 +11,7 @@ import BeatMySearch from '../components/BeatMySearch.jsx';
 import DontPress from '../components/DontPress.jsx';
 import Teleport from '../components/Teleport.jsx';
 import OddBeat from '../components/OddBeat.jsx';
-import CoffeeOrder from '../components/CoffeeOrder.jsx';
+import DrawMug from '../components/DrawMug.jsx';
 import Cat from '../components/Cat.jsx';
 import Copy from '../components/Copy.jsx';
 import Exam from '../components/Exam.jsx';
@@ -22,7 +22,7 @@ const projects = [
   ['dotman', 'dot-man', "Don't press this"],
   ['quantum', 'Quantum-Emulator', 'Teleport my cat'],
   ['ecg', 'ECG classifier', 'Race my classifier'],
-  ['fetch', 'animated-fetch', 'Coffee in your terminal'],
+  ['fetch', 'animated-fetch', 'Draw on the mug'],
 ];
 const gh = 'https://github.com/BeshoyEhab';
 const site = 'https://beshoyehab.github.io/';
@@ -64,7 +64,7 @@ const HOW = [
     ['What goes wrong', 'It missed 8 of 594, and all 8 have a double spike. You raced it on one of those.'],
   ] },
   { of: 'fetch', name: 'animated-fetch', facts: [
-    ['Not a picture', 'The mug is drawn from shapes, so it fits a small terminal or a huge one. That is why you can download it at any size.'],
+    ['Not a picture', 'The mug is drawn from shapes, so it fits a small terminal or a huge one.'],
     ['Real steam', 'The steam is a small simulation, a little different every time.'],
     ['The hard part', 'To loop, the steam has to end exactly where it started. So it runs in circles until both ends match.'],
   ] },
@@ -149,7 +149,7 @@ const HOW = [
       </section>
 
       <section class="project" id="fetch">
-        <CoffeeOrder client:idle />
+        <DrawMug client:idle />
         <div class="real">
           <p class="lead">animated-fetch puts a coffee mug, or anything you draw, in your terminal.</p>
           <p>The <a href={`${gh}/animated-fetch-gallery`}>gallery</a> adds more mugs, Pac-Man and Asteroids.</p>

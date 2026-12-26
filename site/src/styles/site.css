@@ -78,11 +78,9 @@ code, pre { font: 17px/1.6 'IBM Plex Mono', monospace; }
 .command { margin-bottom: 0; font-size: 16px; }
 .play .row + .command { margin-top: 28px; }
 .play .btn[aria-pressed='true'] { translate: 4px 4px; box-shadow: 1px 1px 0 var(--ink); background: var(--hover); }
-/* animated-fetch: make the coffee */
 .mugs { background: #111; color: #fff; border: var(--line); padding: 14px; }
 .mugs img, .mugs canvas { display: block; height: 330px; width: auto; margin: 0 auto 8px; image-rendering: pixelated; }
 .mugs code { display: block; min-height: 3.2em; text-align: center; font-size: 16px; overflow-wrap: anywhere; }
-.serve { align-items: center; margin-top: 28px; } .serve p { font-weight: 700; }
 /* ECG: tap the odd one */
 .strip { display: block; width: 100%; height: 340px; background: #fff; border: var(--line); touch-action: manipulation; }
 .play .tap { min-width: 220px; padding-block: 26px; font-size: 28px; background: var(--hover); touch-action: manipulation; user-select: none; }
@@ -104,7 +102,6 @@ code, pre { font: 17px/1.6 'IBM Plex Mono', monospace; }
 .landed { animation: landed .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes landed { from { scale: .3; } }
 .memo { position: absolute; z-index: 3; top: 0; left: 8%; width: 48px; padding: 8px 0; border: var(--line); background: var(--surface); text-align: center; font: 400 22px/1.2 'Bowlby One', sans-serif; animation: post 1.1s ease-in-out both; } .memo.two { animation-delay: .18s; }
 @keyframes post { 0% { left: 8%; translate: 0 60px; rotate: -20deg; } 50% { translate: 0 var(--arc, -30px); } 100% { left: 84%; translate: 0 60px; rotate: 25deg; } }
-.shelf { display: none; }
 /* More projects */
 .tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
 .tiles li { display: grid; }
@@ -152,11 +149,10 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
   #ecg { grid-template-columns: 1fr 1fr; gap: 40px 72px; padding-top: 0; align-content: start; }
   #ecg .screen { grid-area: 1 / 1 / 2 / 3; margin-inline: -64px; } #ecg .strip { height: 46svh; border-inline: 0; border-top: 0; }
   #ecg .play { grid-area: 2 / 1; align-self: start; } #ecg .real { grid-area: 2 / 2; align-self: start; }
-  /* Coffee: the terminal fills the left half. */
-  #fetch { grid-template-columns: 1fr 1fr; gap: 24px 128px; padding-block: 16px; } #fetch .play > * + * { margin-top: 16px; } #fetch .serve { flex-wrap: nowrap; } #fetch .serve .btn { flex: none; } #fetch .serve p { line-height: 1.25; }
+  /* The mug: the terminal fills the left half. */
+  #fetch { grid-template-columns: 1fr 1fr; gap: 24px 128px; padding-block: 16px; } #fetch .play > * + * { margin-top: 16px; }
   #fetch .screen { grid-area: auto; align-self: stretch; position: absolute; inset: 0 50% 0 0; } #fetch .play { grid-area: 1 / 2; align-self: end; } #fetch .real { grid-area: 2 / 2; }
   .mugs { height: 100%; display: grid; align-content: center; border-width: 0 3px 0 0; } #fetch .mugs > :is(img, canvas) { height: 50svh; }
-  .shelf { display: flex; justify-content: center; gap: 20px; margin-top: 12px; } .shelf span { width: 90px; height: 84px; border-bottom: 4px solid #fff; } .shelf :is(img, canvas) { height: 80px; margin: 0 auto; }
   /* Once someone plays, the game takes the full width and the intro becomes a slim bar. */
   [data-playing] .intro { display: none; }
   [data-playing] .slim { display: flex; justify-content: space-between; align-items: center; height: 72px; padding: 0 64px; }
@@ -177,7 +173,7 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
   .stage { padding: 22px 28px; } .game > div:first-child > * + * { margin-top: 12px; }
   .cards { gap: 14px; } .card { min-height: 116px; padding: 12px 16px; font-size: 16px; } .card strong { font-size: 20px; } .bubble { padding: 9px 20px; font-size: 20px; }
   .project { padding-block: 20px; gap: 12px 40px; } .real p { font-size: 17px; line-height: 1.4; } .save { min-height: 64px; padding: 7px 12px; } .real { gap: 12px; }
-  .play > * + * { margin-top: 14px; } .play .btn { padding: 8px 18px; } #ecg .strip { height: 40svh; } #ecg { gap: 24px 72px; } .tile { min-height: 116px; padding: 14px 18px; font-size: 17px; line-height: 1.35; } .tiles { gap: 18px; } .more { gap: 24px; } .about h2:not(:first-child) { margin-top: 28px; } .shelf span { height: 62px; } .shelf :is(img, canvas) { height: 58px; } .contact { gap: 40px; } .bigcat .pet { max-width: 340px; } #fetch { gap: 16px 128px; padding-block: 12px; } #fetch h2 { font-size: 27px; } #fetch .real p:not(.lead) { display: none; } #fetch .play > * + * { margin-top: 12px; }
+  .play > * + * { margin-top: 14px; } .play .btn { padding: 8px 18px; } #ecg .strip { height: 40svh; } #ecg { gap: 24px 72px; } .tile { min-height: 116px; padding: 14px 18px; font-size: 17px; line-height: 1.35; } .tiles { gap: 18px; } .more { gap: 24px; } .about h2:not(:first-child) { margin-top: 28px; } .contact { gap: 40px; } .bigcat .pet { max-width: 340px; } #fetch { gap: 16px 128px; padding-block: 12px; } #fetch h2 { font-size: 27px; } #fetch .real p:not(.lead) { display: none; } #fetch .play > * + * { margin-top: 12px; }
   dd { margin-bottom: 12px; } .about { gap: 40px; font-size: 17px; } .about > div > * + * { margin-top: 14px; }
   [data-playing] .slim { height: 56px; } [data-playing] .stage { min-height: calc(100svh - var(--dock) - 56px); padding: 12px 64px 14px; } [data-playing] .game > div:first-child > * + * { margin-top: 9px; }
 }
@@ -212,12 +208,17 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 .how dt { margin-top: 20px; font-weight: 700; font-size: 20px; } .how dd { margin: 4px 0 0; }
 .how form { margin-top: 28px; }
 
-/* Make your own mug */
-.maker .pick .btn, .maker .row .btn { padding: 8px 16px; } .maker .sizes { gap: 12px 32px; } .maker .sizes .pick { margin: 0; }
-@media (min-width: 1000px) {
-  #fetch:has(.maker) .real { display: none; } #fetch .maker { align-self: center; grid-row: 1 / 3; }
-}
-@media (min-width: 1000px) and (max-height: 840px) { .maker .pick .btn, .maker .row .btn { padding: 5px 13px; } #fetch .maker > * + * { margin-top: 12px; } }
+/* animated-fetch: draw on the mug */
+.easel { cursor: crosshair; touch-action: none; } #fetch .easel:focus-visible { outline-color: #fff; }
+.paints { display: flex; flex-wrap: wrap; gap: 12px; }
+.paint { width: 48px; height: 48px; padding: 0; border: var(--line); border-radius: 50%; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: translate .15s, box-shadow .15s; }
+.paint[aria-pressed='true'] { translate: 3px 3px; box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--ink); }
+.paint.eraser { background: linear-gradient(135deg, transparent 46%, #c9241a 46% 54%, transparent 54%), var(--surface) !important; }
+.play .btn[aria-disabled='true'] { opacity: .6; }
+.bigcat { position: relative; } .bigcat .gift { position: absolute; bottom: 0; left: -8px; height: 58%; max-height: 220px; width: auto; image-rendering: pixelated; pointer-events: none; }
+@media (min-width: 1000px) { #fetch .mugs > .easel { height: 62svh; } }
+@media (max-width: 999px) { #fetch .screen { position: static; } .mugs .easel { height: 340px; } .bigcat .gift { height: 40%; } }
+@media (max-width: 560px) { .paints { flex-wrap: nowrap; justify-content: space-between; gap: 4px; } .paint { width: 34px; height: 34px; flex: none; } }
 
 /* Break this website: the page is wrecked for real, the bar of saves never is. */
 .history { position: fixed; z-index: 30; inset: auto 0 0; min-height: var(--dock); display: flex; align-items: center; gap: 8px 24px; padding: 10px 24px; background: var(--ink); color: #fff; font-family: 'Source Sans 3', sans-serif; }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { onFinished } from '../lib/played.js';
+import { onKept } from '../lib/mugs.js';
+import Mug from './Mug.jsx';
 
 // What the cat says about each game nobody played, and how to go there.
 const MISSED = [
   ['bookshop', 'My bot is still waiting for you.', 'Race my bot'],
   ['dotman', 'Nobody pressed my button. Thank you.', 'Press it anyway'],
-  ['fetch', 'Nobody made the coffee.', 'Make a coffee'],
+  ['fetch', 'Nobody drew on my mug.', 'Draw on it'],
   ['quantum', 'My other cat is waiting to see the Moon.', 'Teleport it'],
   ['ecg', 'My classifier has nobody to race.', 'Race my classifier'],
 ];
@@ -31,6 +33,8 @@ export default function Cat() {
   const [n, setN] = useState(0);
   const [done, setDone] = useState({});
   useEffect(() => onFinished((d) => { setDone(d); setN(0); }), []);
+  const [gift, setGift] = useState(null); // the mug you drew on
+  useEffect(() => onKept(setGift), []);
   const [memory, missed] = remember(done);
   const face = useRef(null);
   const [look, setLook] = useState([0, 0]);
@@ -77,6 +81,7 @@ export default function Cat() {
           <path className="mouth" d="M42 62Q46 68 50 62Q54 68 58 62" />
         </svg>
       </button>
+      {gift && <Mug art={gift} still className="gift" role="img" aria-label="The mug you drew on" />}
     </div>
   );
 }
