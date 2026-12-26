@@ -1,4 +1,6 @@
 // The mug is one sheet of 56 frames, 8 across, drawn by animated-fetch itself. You draw on its front.
+import MUG from '../data/mug.json';
+
 export const FRAMES = 56;
 export const COLS = 23; // the front of the mug, in squares of 4 pixels
 export const ROWS = 20;
@@ -30,28 +32,25 @@ export function drawFrame(pen, { image, w, h }, k, paint) {
   pen.drawImage(image, (k % 8) * w, Math.floor(k / 8) * h, w, h, 0, 0, w, h);
   if (paint) pen.drawImage(paint, 0, 0);
 }
-// Your squares, with the shade of the mug on them, so they look printed on it.
+const rgbOf = (c) => [1, 3, 5].map((n) => parseInt(COLOURS[c][1].slice(n, n + 2), 16));
+const shaded = (rgb, shade) => rgb.map((v) => Math.min(255, Math.round((v * shade) / 208)));
+
+// Your squares, with the shade of the mug on them, so they look printed on it. The shades come from
+// a file and not from the picture, because Brave and others change the colours a page reads back.
 export function paintOf(art, s) {
-  const [plain, base] = board(s.w, s.h);
-  drawFrame(base, s, 0);
-  const mug = base.getImageData(0, 0, s.w, s.h).data;
   const [el, pen] = board(s.w, s.h);
-  const out = pen.createImageData(s.w, s.h);
   art.forEach((c, i) => {
     if (!c) return;
-    const rgb = [1, 3, 5].map((n) => parseInt(COLOURS[c][1].slice(n, n + 2), 16));
-    for (let p = 0; p < CELL * CELL; p++) {
-      const x = LEFT + (i % COLS) * CELL + (p % CELL);
-      const y = TOP + Math.floor(i / COLS) * CELL + Math.floor(p / CELL);
-      const at = (y * s.w + x) * 4;
-      const shade = mug[at];
-      if (mug[at + 3] < 128 || shade !== mug[(100 * s.w + x) * 4]) continue; // past the rounded corners
-      for (let n = 0; n < 3; n++) out.data[at + n] = Math.min(255, (rgb[n] * shade) / 208);
-      out.data[at + 3] = 255;
+    const left = (i % COLS) * CELL;
+    const top = Math.floor(i / COLS) * CELL;
+    for (let y = top; y < top + CELL; y++) {
+      const [from, to] = MUG.rows[y]; // the bottom corners are round
+      for (let x = Math.max(left, from); x < left + CELL && x <= to; x++) {
+        pen.fillStyle = `rgb(${shaded(rgbOf(c), MUG.shades[x])})`;
+        pen.fillRect(LEFT + x, TOP + y, 1, 1);
+      }
     }
   });
-  pen.putImageData(out, 0, 0);
-  plain.width = 0;
   return el;
 }
 // Which square is under the pointer, or -1.
@@ -78,8 +77,19 @@ export async function makeGif(art, progress) {
   const { w, h } = s;
   const paint = paintOf(art, s);
   const [, pen] = board(w, h);
-  const palette = [[18, 16, 14]]; // colour 0 is the empty part
+  // Every colour that can be on this mug. What is read back snaps to the nearest one.
+  const used = [...new Set(art)].filter(Boolean);
+  const palette = [[18, 16, 14], ...MUG.colours, ...used.flatMap((c) => [...new Set(MUG.shades)].map((d) => shaded(rgbOf(c), d)))]; // colour 0 is the empty part
   const known = new Map();
+  const nearest = (r, g, b) => {
+    let best = 1;
+    let least = Infinity;
+    for (let n = 1; n < palette.length; n++) {
+      const far = (palette[n][0] - r) ** 2 + (palette[n][1] - g) ** 2 + (palette[n][2] - b) ** 2;
+      if (far < least) { least = far; best = n; }
+    }
+    return best;
+  };
   const small = [];
   for (let k = 0; k < FRAMES; k++) {
     drawFrame(pen, s, k, paint);
@@ -89,7 +99,7 @@ export async function makeGif(art, progress) {
       const p = i * 4;
       if (data[p + 3] < 128) continue;
       const colour = (data[p] << 16) | (data[p + 1] << 8) | data[p + 2];
-      if (!known.has(colour)) { known.set(colour, palette.length); palette.push([data[p], data[p + 1], data[p + 2]]); }
+      if (!known.has(colour)) known.set(colour, nearest(data[p], data[p + 1], data[p + 2]));
       frame[i] = known.get(colour);
     }
     small.push(frame);

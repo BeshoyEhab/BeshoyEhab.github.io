@@ -81,7 +81,7 @@ export default function Cat() {
           <path className="mouth" d="M42 62Q46 68 50 62Q54 68 58 62" />
         </svg>
       </button>
-      {gift && <Mug art={gift} still className="gift" role="img" aria-label="The mug you drew on" />}
+      {gift && <Mug art={gift} className="gift" role="img" aria-label="The mug you drew on" />}
     </div>
   );
 }
