@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
 import { teleport } from '../lib/teleport.js';
+import Blinker from './Blinker.jsx';
 
 const Earth = () => <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2f55e8" /><path fill="#8fe388" d="M12 30Q26 8 44 10Q50 22 36 28Q34 42 20 44Q12 40 12 30ZM62 12Q84 18 92 40Q88 54 78 46Q64 40 62 12ZM24 66Q40 58 48 74Q50 88 38 92Q24 86 24 66ZM70 68Q84 62 88 66Q82 82 70 86Q62 78 70 68Z" /><circle className="edge" cx="50" cy="50" r="48" /></svg>;
-const Moon = () => <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dfe3ea" /><g fill="#b4bcc9"><circle cx="22" cy="34" r="9" /><circle cx="76" cy="20" r="7" /><circle cx="84" cy="62" r="8" /><circle cx="30" cy="82" r="7" /><circle cx="62" cy="88" r="5" /><circle cx="44" cy="12" r="4" /></g><circle className="edge" cx="50" cy="50" r="48" /></svg>;
-const Ring = () => <svg className="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="60" /></svg>;
+const Moon = () => <svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dfe3ea" /><g fill="#b4bcc9"><circle cx="22" cy="34" r="9" /><circle cx="76" cy="20" r="7" /><circle cx="84" cy="62" r="8" /><circle cx="30" cy="82" r="7" /><circle cx="62" cy="88" r="5" /><circle cx="44" cy="12" r="4" /></g>
+  <path fill="#17203a" d="M63.1 3.8A48 48 0 1 1 20.9 88.2A48 48 0 0 0 63.1 3.8Z" /><g fill="#3f4b69"><circle cx="90" cy="45" r="1.8" /><circle cx="87" cy="57" r="3" /><circle cx="80" cy="74" r="1.6" /><circle cx="84" cy="78" r="1.3" /><circle cx="66" cy="84" r="2.6" /><circle cx="52" cy="92" r="1.7" /><circle cx="84" cy="30" r="1.4" /></g><circle className="edge" cx="50" cy="50" r="48" /></svg>;
+const Ring = () => <svg aria-hidden="true" className="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="60" /></svg>;
 // It winks, so you can tell when it is mirrored.
 const Cat = () => (
   <svg viewBox="0 0 100 90"><path className="head" d="M12 8 34 24H66L88 8V56Q88 84 50 84T12 56Z" />
@@ -64,15 +66,16 @@ export default function Teleport() {
   return (
     <div className="which" ref={root}>
       <div className="screen">
-        <div className={`worlds ${stage === 'home' || stage === 'open' ? '' : 'linked'}`} aria-hidden="true">
-          <div className="planet"><Ring /><Earth />
+        <div className={`worlds ${stage === 'home' || stage === 'open' ? '' : 'linked'}`}>
+          <div className="planet" aria-hidden="true"><Ring /><Earth />
             {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : hop ? 'hop' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Cat /></div></div>}
             <strong>{stage === 'home' ? 'My cat' : stage === 'sending' ? 'Bye' : 'No cat'}</strong></div>
-          <div className="planet"><Ring /><Moon />
-            {(boxed || stage === 'sending') && <div className={`rider crate ${stage === 'sending' ? 'coming' : ''}`}><div style={{ transform: flip(turn, mirror) }}>?</div></div>}
-            {stage === 'open' && <div className="rider landed"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Cat /></div></div>}
-            <strong>{stage === 'open' ? (safe ? 'My cat' : 'My poor cat') : boxed ? 'Some cat' : 'The Moon'}</strong></div>
-          {stage === 'notes' && <><i className="memo one">1</i><i className="memo two">2</i></>}
+          <div className="planet moon"><Ring /><Moon />
+            {(boxed || stage === 'sending') && <div className={`rider crate ${stage === 'sending' ? 'coming' : ''}`} aria-hidden="true"><div style={{ transform: flip(turn, mirror) }}>?</div></div>}
+            {stage === 'open' && <div className="rider landed" aria-hidden="true"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Cat /></div></div>}
+            {(stage === 'home' || stage === 'open') && <Blinker />}
+            <strong aria-hidden="true">{stage === 'open' ? (safe ? 'My cat' : 'My poor cat') : boxed ? 'Some cat' : 'The Moon'}</strong></div>
+          {stage === 'notes' && <><i className="memo one" aria-hidden="true">1</i><i className="memo two" aria-hidden="true">2</i></>}
         </div>
       </div>
       <div className="play">

@@ -113,8 +113,9 @@ code, pre { font: 17px/1.6 'IBM Plex Mono', monospace; }
 .bigcat { align-self: end; display: grid; justify-items: center; gap: 20px; }
 .bigcat .bubble { border-radius: 24px 24px 24px 0; }
 .bigcat .pet { width: 100%; max-width: 460px; padding: 0; border: 0; background: none; cursor: pointer; transition: translate .2s; } .bigcat .pet:active { translate: 0 14px; }
-.bigcat svg { display: block; width: 100%; fill: var(--ink); } .bigcat svg > path:first-child { fill: var(--dotman); } .bigcat .white { fill: #fff; stroke: var(--ink); stroke-width: 1.5; } .bigcat .mouth { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.bigcat .eyes { transform-origin: 50px 46px; animation: blink 5s infinite; } @keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.08); } }
+.catface { display: block; overflow: visible; width: 100%; fill: var(--ink); } .catface .fur { fill: var(--dotman); } .catface .white { fill: #fff; stroke: var(--ink); stroke-width: 1.5; } .catface :is(.mouth, .brow, .glasses, .tail path) { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; } .catface .hat path { fill: var(--dotman); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; } .catface path.brow { stroke-width: 3.5; } .catface path.glasses { stroke: var(--bookshop); stroke-width: 4; }
+.catface .tail path { stroke-width: 13; } .catface .tail .hair { stroke: var(--dotman); stroke-width: 8; } .catface .tail { transform-origin: 50px 78px; animation: sway 1.1s ease-in-out infinite alternate; } @keyframes sway { from { rotate: -7deg; } to { rotate: 9deg; } }
+.catface .eyes { transform-origin: 50px 46px; animation: blink 5s infinite; } @keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.08); } }
 .contact .btn { box-shadow: 6px 6px 0 var(--bookshop); } .contact .btn:active { box-shadow: 1px 1px 0 var(--bookshop); }
 .about { display: grid; gap: 56px; padding: 88px 64px; }
 .about p { max-width: 62ch; }
@@ -152,7 +153,7 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
   /* The mug: the terminal fills the left half. */
   #fetch { grid-template-columns: 1fr 1fr; gap: 24px 128px; padding-block: 16px; } #fetch .play > * + * { margin-top: 16px; }
   #fetch .screen { grid-area: auto; align-self: stretch; position: absolute; inset: 0 50% 0 0; } #fetch .play { grid-area: 1 / 2; align-self: end; } #fetch .real { grid-area: 2 / 2; }
-  .mugs { height: 100%; display: grid; align-content: center; border-width: 0 3px 0 0; } #fetch .mugs > :is(img, canvas) { height: 50svh; }
+  .mugs { height: 100%; display: grid; align-content: center; border-width: 0 3px 0 0; } #fetch .mugs :is(img, canvas) { height: 50svh; }
   /* Once someone plays, the game takes the full width and the intro becomes a slim bar. */
   [data-playing] .intro { display: none; }
   [data-playing] .slim { display: flex; justify-content: space-between; align-items: center; height: 72px; padding: 0 64px; }
@@ -216,7 +217,7 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 .paint.eraser { background: linear-gradient(135deg, transparent 46%, #c9241a 46% 54%, transparent 54%), var(--surface) !important; }
 .play .btn[aria-disabled='true'] { opacity: .6; }
 .bigcat { position: relative; } .bigcat .gift { position: absolute; bottom: 0; left: -8px; height: 58%; max-height: 220px; width: auto; image-rendering: pixelated; pointer-events: none; }
-@media (min-width: 1000px) { #fetch .mugs > .easel { height: 62svh; } }
+@media (min-width: 1000px) { #fetch .mugs .easel { height: 62svh; } }
 @media (max-width: 999px) { #fetch .screen { position: static; } .mugs .easel { height: 340px; } .bigcat .gift { height: 40%; } }
 @media (max-width: 560px) { .paints { flex-wrap: nowrap; justify-content: space-between; gap: 4px; } .paint { width: 34px; height: 34px; flex: none; } }
 
@@ -252,11 +253,59 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 
 /* dot-man: the button nobody should press. The words keep their room, so it stays under your finger. */
 .dont { text-align: center; } .dont h2 { display: grid; align-content: end; min-height: 2.2em; font-size: clamp(38px, 4.6vw, 68px); } .dont h2 + p { min-height: 3em; max-width: 34ch; margin-inline: auto; text-wrap: balance; }
-.dont .boom { --deep: 16px; display: block; width: clamp(200px, 36svh, 330px); aspect-ratio: 1; margin: 32px auto 0; padding: 16px; border-width: 5px; border-radius: 50%; background: #c9241a; color: #fff; font: 400 clamp(26px, 4.4svh, 40px)/1.05 'Bowlby One', sans-serif; box-shadow: 0 var(--deep) 0 var(--ink); touch-action: manipulation; }
+.dont .boom { --deep: 16px; display: block; width: 100%; aspect-ratio: 1; padding: 16px; border-width: 5px; border-radius: 50%; background: #c9241a; color: #fff; font: 400 clamp(26px, 4.4svh, 40px)/1.05 'Bowlby One', sans-serif; box-shadow: 0 var(--deep) 0 var(--ink); touch-action: manipulation; }
 .dont .boom:not([aria-disabled='true']):hover:not(:active) { translate: 0 -3px; box-shadow: 0 calc(var(--deep) + 3px) 0 var(--ink); }
 .dont .boom:active { translate: 0 var(--deep); box-shadow: 0 0 0 var(--ink); }
+.dont .mount { position: relative; isolation: isolate; container-type: inline-size; width: clamp(200px, 36svh, 330px); margin: 32px auto 0; }
 .dont .command { margin-inline: auto; }
 .nudge { animation: nudge .5s .2s 2; } @keyframes nudge { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
 @media (min-width: 1000px) { #dotman .real { grid-area: 1 / 2 / 3 / 3; align-self: center; } }
-@media (min-width: 1000px) and (max-height: 800px) { .dont .boom { width: 30svh; margin-top: 18px; } .dont h2 { font-size: 40px; } }
+@media (min-width: 1000px) and (max-height: 800px) { .dont .mount { width: 30svh; margin-top: 18px; } .dont h2 { font-size: 40px; } }
 @media (min-width: 1000px) { .memo { --arc: -20svh; } }
+/* The cat behind the book cards. The lair ends where its card starts, so the cat comes up from behind it. */
+.cards { position: relative; }
+.lair { position: absolute; z-index: 1; inset: auto 0 100%; height: 150px; overflow: hidden; pointer-events: none; }
+.lurker { position: absolute; left: var(--at); top: 100%; width: 92px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; translate: 0 calc(-1 * var(--show)); transition: translate .25s cubic-bezier(.3, 1.4, .5, 1); --show: 10px; rotate: var(--tilt); }
+.peek .lurker { --show: 54px; } .lair:not(.ears) .lurker { rotate: none; } .duck .lurker { --show: 0px; transition-duration: .08s; } .out .lurker { --show: 72px; pointer-events: none; }
+/* The bubble slides along with the cat, and this way it never leaves the card. */
+.squeak { position: absolute; left: var(--at); translate: calc(-1 * var(--at)); width: max-content; bottom: 82px; padding: 6px 14px; border: var(--line); border-radius: 16px 16px 16px 0; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 18px; line-height: 1.3; } .squeak.end { border-radius: 16px 16px 0 16px; } .squeak:empty { display: none; }
+/* The cat behind the red button. --r is the radius of the button (or the Moon), so everything hangs on its edge. */
+.den { --r: 50cqw; position: absolute; inset: 0; pointer-events: none; } .den button { position: absolute; z-index: -1; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.den .tailtip { left: calc(50% - 13px); top: 50%; width: 26px; height: 60px; transform-origin: 50% 0; transform: rotate(var(--turn)) translateY(calc(-1 * var(--r) - var(--show))); transition: transform .25s; --show: 15px; }
+.tailtip svg { display: block; width: 100%; height: 100%; } .tailtip path { fill: none; stroke: var(--ink); stroke-width: 12; stroke-linecap: round; } .tailtip .hair { stroke: var(--dotman); stroke-width: 7; }
+.den:not(.ears) .tailtip { --show: -20px; }
+.den .head { left: calc(50% - 46px); top: calc(50% - 36px); width: 92px; --far: -75px; translate: calc(var(--side) * .72 * (var(--r) + var(--far))) calc(-.72 * (var(--r) + var(--far))); transition: translate .25s cubic-bezier(.3, 1.4, .5, 1); }
+.den.peek .head { --far: 24px; } .den.out .head { --far: 44px; pointer-events: none; }
+.den .fur { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.den .squeak { left: auto; right: -28px; translate: none; bottom: calc(50% + var(--r) * var(--up) + 20px); text-align: left; } .den.left .squeak { right: auto; left: -28px; } .den.out .squeak { bottom: calc(50% + var(--r) * .72 + 88px); }
+.catface .helmet circle { fill: #ffffff2e; stroke: var(--ink); stroke-width: 9; } .catface .helmet .rim { fill: none; stroke: var(--quantum); stroke-width: 4.5; } .catface .helmet path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+/* Room for the helmet, also while it is off, so the buttons stay where they are. */
+.bigcat.roomy .pet { margin-top: 74px; } .bigcat.capped .pet { margin-top: 96px; } .bigcat.roomy.capped .pet { margin-top: 156px; }
+@media (max-width: 999px), (max-height: 800px) { .bigcat.capped .pet { margin-top: 64px; } .bigcat.roomy.capped .pet { margin-top: 108px; } }
+@media (min-width: 1000px) and (max-height: 800px) { .bigcat.roomy.capped .pet { max-width: 324px; } }
+/* The cat in the shadow of the Moon. Its eyes are shut half of the time. */
+.planet.moon { isolation: isolate; } .den.dark { --side: 1; --r: calc(var(--planet) / 2); inset: 0 0 auto; height: var(--planet); }
+.den .glint { z-index: 1; left: var(--x); top: var(--y); width: max(24px, 12%); height: max(24px, 8%); translate: -50% -50%; cursor: default; }
+.glint svg { display: block; width: calc(var(--planet) * .12); margin: auto; position: absolute; inset: 0; fill: #8492b5; transform-origin: 50% 50%; animation: glint 4.4s infinite; } @keyframes glint { 0%, 48% { transform: none; } 52%, 96% { transform: scaleY(0); } 100% { transform: none; } }
+.den.dark:not(.ears) .glint { visibility: hidden; }
+.den.dark .squeak { right: calc(100% - var(--x) + 18px); bottom: calc(100% - var(--y) - 18px); width: max-content; } .den.dark.out .squeak { right: calc(50% - .72 * (var(--r) + 44px) + 62px); bottom: calc(50% + .72 * (var(--r) + 44px)); }
+@media (max-width: 560px) { .den.dark .head { --side: .62; left: calc(50% - 32px); top: calc(50% - 25px); width: 64px; } .den.dark.out .squeak { right: calc(50% - 4px); } }
+/* The cat hanging behind the heartbeats. This lair starts where the strip ends, and the cat comes down from behind it. */
+#ecg .screen:has(.under) { position: relative; } .lair.under { inset: 100% 0 auto; }
+.under button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.under .paw { left: calc(var(--at) + 32px); top: -34px; width: 30px; height: 34px; translate: 0 var(--show); transition: translate .25s; --show: 12px; } .under:not(.ears) .paw { --show: 0px; transition-duration: .08s; }
+.paw svg { display: block; width: 100%; height: 100%; fill: var(--dotman); stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.under .bat { left: var(--at); bottom: 100%; width: 92px; rotate: 180deg; translate: 0 var(--show); transition: translate .25s cubic-bezier(.3, 1.4, .5, 1); --show: 0px; } .under.peek .bat { --show: 54px; } .under.out .bat { --show: 76px; pointer-events: none; }
+.bat .fur { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.under .squeak { left: calc(var(--at) + 104px); translate: none; top: 14px; bottom: auto; max-width: calc(100% - var(--at) - 114px); border-radius: 0 16px 16px 16px; } .under .squeak.end { left: auto; right: calc(100% - var(--at) + 12px); max-width: calc(var(--at) - 20px); border-radius: 16px 0 16px 16px; }
+.catface .mirror path { fill: none; stroke: var(--ecg); stroke-width: 6; } .catface .mirror circle { fill: var(--ecg); stroke: var(--ink); stroke-width: 3; } .catface .mirror .glass { fill: #fff; stroke-width: 1.5; } .catface .mirror .hole { fill: var(--ink); }
+/* The cat behind the mug. Its lair ends at the rim, which is row 62 of the 176 in the picture. */
+.cup { position: relative; isolation: isolate; width: max-content; margin-inline: auto; } .lair.rim { bottom: 64.77%; } .lair.behind { z-index: -1; }
+.rim .lurker { left: calc(6% + var(--along) * (70% - 92px)); height: 72px; } .rim .fur { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.catface .cap path { fill: var(--fetch); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; } .catface .cap .sign { fill: #fff; stroke-width: 1.8; } .catface.mad .front { display: none; } .catface.mad .cap { translate: 0 6px; }
+/* What the big cat can wear. A costume it has on is pressed in. */
+.bigcat .row { justify-content: center; align-items: center; gap: 12px; } .bigcat .row:empty { display: none; }
+.wardrobe { display: flex; gap: 12px; } .costume { overflow: hidden; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; font: 400 24px/1 'Bowlby One', sans-serif; } .costume .catface { width: 40px; height: 40px; }
+.contact .costume[aria-pressed='true'] { translate: 4px 4px; background: var(--dotman); box-shadow: none; }
+/* The email address must leave enough room for the cat next to it. */
+@media (min-width: 1000px) { .mail { font-size: clamp(26px, 2.75vw, 44px); } }

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { CUTOFF, pick, search } from '../lib/search.js';
 import { START, customers } from '../lib/rounds.js';
 import { finished } from '../lib/played.js';
+import Lurker from './Lurker.jsx';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -159,6 +160,7 @@ export default function BeatMySearch() {
               </button>
             );
           })}
+          <Lurker />
         </div>
       </div>
       {(open || round > 0) && (

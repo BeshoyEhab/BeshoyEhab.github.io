@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { onFinished } from '../lib/played.js';
 import { onKept } from '../lib/mugs.js';
+import { onFound } from '../lib/found.js';
+import { useLook } from '../lib/look.js';
+import CatFace, { COSTUMES } from './CatFace.jsx';
 import Mug from './Mug.jsx';
 
 // What the cat says about each game nobody played, and how to go there.
@@ -27,60 +30,89 @@ function remember(done) {
   return [`${text} ${missed[1]}`, missed];
 }
 
-// The cat from the dot-man desktop. Its eyes follow the pointer, or rest on the
-// email address when there is no pointer to follow.
+const email = () => {
+  const m = document.querySelector('.mail').getBoundingClientRect();
+  return [m.left + m.width / 2, m.top + m.height / 2];
+};
+// Where the hidden cats are, said without giving it all away.
+const HIDDEN = [
+  ['bookshop', 'You walked right past me in the bookshop.'],
+  ['dotman', "You missed my tail. It's a big red button, look around it."],
+  ['quantum', 'Something blinks on the dark side of the Moon.'],
+  ['ecg', 'Somebody is hanging around under the heartbeats.'],
+  ['fetch', 'My mug keeps somebody warm. Look behind it.'],
+];
+const STOP = ['Stop it.', 'I said stop.', 'Last warning.'];
+const CROSS = 9; // fast pokes in a row before it minds
+const MAD = 15;
+
+// The big cat at the end. Its eyes follow the pointer, or rest on the email address when there is
+// no pointer to follow. Poke it too fast and it turns its back on you, until it forgives you.
 export default function Cat() {
   const [n, setN] = useState(0);
   const [done, setDone] = useState({});
   useEffect(() => onFinished((d) => { setDone(d); setN(0); }), []);
   const [gift, setGift] = useState(null); // the mug you drew on
   useEffect(() => onKept(setGift), []);
-  const [memory, missed] = remember(done);
+  const [owned, setOwned] = useState([]); // what the cats you found were wearing
+  const [hint, setHint] = useState(''); // where a cat you missed is hiding
+  useEffect(() => onFound((all) => { setOwned(all); setHint(''); }), []);
+  const [off, setOff] = useState([]); // what you took off again
+  const wear = owned.filter((c) => !off.includes(c));
+  const [mood, setMood] = useState('');
+  const [angry, setAngry] = useState(''); // what it says while it is angry
+  const pokes = useRef({ count: 0, at: 0 });
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const face = useRef(null);
-  const [look, setLook] = useState([0, 0]);
-  useEffect(() => {
-    let at = null; // where the pointer was last seen, from anywhere on the page
-    let frame = 0;
-    const aim = () => {
-      frame = 0;
-      const b = face.current.getBoundingClientRect();
-      if (b.top > innerHeight) return;
-      let to = at;
-      if (!to) {
-        const m = document.querySelector('.mail').getBoundingClientRect();
-        to = [m.left + m.width / 2, m.top + m.height / 2];
-      }
-      const x = to[0] - (b.left + b.width / 2);
-      const y = to[1] - (b.top + b.height / 2);
-      const far = Math.hypot(x, y) || 1;
-      const by = Math.min(1, far / 200) * 4;
-      setLook([(x / far) * by, (y / far) * by]);
-    };
-    const soon = () => { frame ||= requestAnimationFrame(aim); };
-    const see = (e) => { at = [e.clientX, e.clientY]; soon(); };
-    // The page moves under a still mouse, so scrolling has to look again too.
-    const seen = ['pointermove', 'pointerdown', 'pointerover', 'wheel'];
-    seen.forEach((t) => addEventListener(t, see, { passive: true }));
-    ['scroll', 'resize'].forEach((t) => addEventListener(t, soon, { passive: true }));
-    aim();
-    return () => {
-      cancelAnimationFrame(frame);
-      seen.forEach((t) => removeEventListener(t, see));
-      ['scroll', 'resize'].forEach((t) => removeEventListener(t, soon));
-    };
-  }, []);
+  const look = useLook(face, email);
+  const [memory, missed] = remember(done);
+  const unseen = HIDDEN.find(([game]) => !owned.includes(game));
+  const lines = [unseen ? unseen[1] : 'You found me everywhere. I need better hiding places.', ...LINES];
+
+  const calmDown = (ms, text, first) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      pokes.current.count = 0;
+      if (first) { setMood('cross'); setAngry(first); calmDown(ms / 2, text); } else { setMood(''); setAngry(text); }
+    }, ms);
+  };
+  function poke(e) {
+    const p = pokes.current;
+    p.count = e.timeStamp - p.at < 500 ? p.count + 1 : 1;
+    p.at = e.timeStamp;
+    if (mood === 'mad' || p.count >= MAD) {
+      setAngry(mood === 'mad' ? "I can't hear you." : "I'm not talking to you.");
+      setMood('mad');
+      // It turns round first, still angry, and forgives you later. A mug makes that quicker.
+      calmDown(gift ? 10000 : 20000, gift ? 'Fine. But only because of the mug.' : 'Fine. I forgive you.', "I'm watching you.");
+    } else if (p.count >= CROSS) {
+      setMood('cross');
+      setAngry(STOP[Math.floor((p.count - CROSS) / 2)]);
+      calmDown(8000, '');
+    } else if (mood !== 'cross') {
+      setAngry('');
+      setHint('');
+      setN((n + 1) % (lines.length + 1));
+    }
+  }
+
+  function dress(costume) {
+    if (mood) setAngry("I'm not getting changed for you.");
+    else setOff(off.includes(costume) ? off.filter((c) => c !== costume) : [...off, costume]);
+  }
+  function clue(text) { if (!mood) { setAngry(''); setHint(text); } }
+
   return (
-    <div className="bigcat">
-      <p className="bubble" role="status">{n ? LINES[n - 1] : memory}</p>
-      {!n && missed && <button className="btn" onClick={() => document.querySelector(`.dock .${missed[0]}`).click()}>{missed[2]}</button>}
-      <button className="pet" onClick={() => setN((n + 1) % (LINES.length + 1))} aria-label="Pet the cat">
-        <svg ref={face} viewBox="0 0 100 78" aria-hidden="true">
-          <path d="M12 6 34 22H66L88 6V54Q88 78 88 80H12Q12 78 12 54Z" />
-          <g className="eyes"><g className="white"><circle cx="35" cy="46" r="9" /><circle cx="65" cy="46" r="9" /></g>
-          <g transform={`translate(${look[0]} ${look[1]})`}><circle cx="35" cy="46" r="4.5" /><circle cx="65" cy="46" r="4.5" /></g></g>
-          <path className="mouth" d="M42 62Q46 68 50 62Q54 68 58 62" />
-        </svg>
-      </button>
+    <div className={`bigcat ${owned.includes('quantum') ? 'roomy' : ''} ${owned.includes('fetch') && owned.length > 1 ? 'capped' : ''}`}>
+      <p className="bubble" role="status">{angry || hint || (n ? lines[n - 1] : memory)}</p>
+      <div className="row">
+        {!n && !angry && missed && <button className="btn" onClick={() => document.querySelector(`.dock .${missed[0]}`).click()}>{missed[2]}</button>}
+        {owned.length > 0 && <div className="wardrobe">{HIDDEN.map(([game, text]) => (owned.includes(game)
+          ? <button key={game} className="btn costume" aria-pressed={wear.includes(game)} aria-label={COSTUMES[game].name} title={COSTUMES[game].name} onClick={() => dress(game)}><svg className="catface" viewBox={COSTUMES[game].box} aria-hidden="true">{COSTUMES[game].drawing}</svg></button>
+          : <button key={game} className="btn costume" aria-label="A cat you have not found. Get a clue." title="Get a clue" onClick={() => clue(text)}>?</button>))}</div>}
+      </div>
+      <button className="pet" onClick={poke} aria-label="Pet the cat"><CatFace ref={face} look={look} mood={mood} wear={wear} /></button>
       {gift && <Mug art={gift} className="gift" role="img" aria-label="The mug you drew on" />}
     </div>
   );

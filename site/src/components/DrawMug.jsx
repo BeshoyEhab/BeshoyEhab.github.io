@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
 import { COLOURS, COLS, ROWS, keep, makeGif, squareAt } from '../lib/mugs.js';
+import Barista from './Barista.jsx';
 import Copy from './Copy.jsx';
 import Mug from './Mug.jsx';
 
@@ -149,8 +150,9 @@ export default function DrawMug() {
     <div className="which" ref={root}>
       <div className="screen">
         <div className="mugs">
-          <Mug art={art} cursor={cursor} className="easel" tabIndex={0} role="application" aria-label="A steaming mug you can draw on. Move with the arrow keys and press space to paint."
+          <div className="cup"><Mug art={art} cursor={cursor} className="easel" tabIndex={0} role="application" aria-label="A steaming mug you can draw on. Move with the arrow keys and press space to paint."
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => setCursor(-1)} />
+            <Barista /></div>
           <code>{mine ? 'animated-fetch --art my-mug.gif' : 'animated-fetch --art mug -o logo=none'}</code>
         </div>
       </div>

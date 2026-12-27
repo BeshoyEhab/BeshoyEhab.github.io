@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { calm } from '../lib/arrive.js';
 import BEATS from '../lib/beats.json';
 import { finished } from '../lib/played.js';
+import Dangler from './Dangler.jsx';
 
 // Real test recordings from the project, picked at random, with the trained classifier's real answers.
 // It got every "normal" and "odd" one here right. The "fooled" ones are the 8 it got wrong
@@ -153,7 +154,7 @@ export default function OddBeat() {
 
   return (
     <div className="which">
-      <div className="screen"><canvas className="strip" ref={canvas} aria-hidden="true" onPointerDown={stage === 'play' ? press.onPointerDown : undefined} /></div>
+      <div className="screen"><canvas className="strip" ref={canvas} aria-hidden="true" onPointerDown={stage === 'play' ? press.onPointerDown : undefined} />{stage !== 'play' && <Dangler />}</div>
       <div className="play">
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p role="status">{text}</p>

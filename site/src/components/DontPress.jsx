@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
 import { WAYS, wreck } from '../lib/wreck.js';
+import Tail from './Tail.jsx';
 
 // What each press does: the name of its save, and what I say about it.
 const PRESSES = [
@@ -21,6 +22,7 @@ export default function DontPress() {
   const [chosen, setChosen] = useState(null); // the save someone asked to go back to
   const [nudge, setNudge] = useState(false);
   const place = useRef(0);
+  const pressed = useRef(false); // ever, for the cat behind the button
   const timer = useRef(0);
   const root = useRef(null);
   const bars = useRef(null); // the row of saves
@@ -31,6 +33,7 @@ export default function DontPress() {
   function press() {
     if (place.current === END) return;
     clearTimeout(timer.current);
+    pressed.current = true;
     const n = place.current + 1; // pressing after going back starts again from there
     setNudge(false);
     setChosen(null);
@@ -82,7 +85,10 @@ export default function DontPress() {
         <h2>{title}</h2>
         <p>{text}</p>
         {fixed ? <code className="command">dot-man navigate c83e5f0</code> : null}
-        <button className={`btn boom ${nudge && !saved ? 'nudge' : ''}`} aria-disabled={at === END} onClick={press}>{at === END ? 'Ouch' : at ? 'Stop it' : "Don't press"}</button>
+        <div className="mount">
+          <button className={`btn boom ${nudge && !saved ? 'nudge' : ''}`} aria-disabled={at === END} onClick={press}>{at === END ? 'Ouch' : at ? 'Stop it' : "Don't press"}</button>
+          {(!saved || fixed) && <Tail line={() => (pressed.current ? "I'm still fixing what you broke." : 'Thank you for not pressing it.')} />}
+        </div>
       </div>
       {saved > 0 && createPortal(
         <>
