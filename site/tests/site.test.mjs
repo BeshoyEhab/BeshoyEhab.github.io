@@ -1,4 +1,4 @@
-// Plays the whole site like a visitor. Build it first, then:  SIZE=phone node --test tests/
+// Plays the whole site like a visitor. Build it first, then:  SIZE=phone node --test tests/site.test.mjs
 // The sizes are desk, laptop, small, big, phone and calm (less motion). Without SIZE it is desk.
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
