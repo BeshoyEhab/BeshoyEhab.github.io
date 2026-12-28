@@ -76,7 +76,7 @@ export default function BeatMySearch() {
   const change = (update) => {
     moved.current = true;
     const wide = matchMedia('(min-width: 1000px)').matches;
-    if (document.startViewTransition && wide && !calm()) document.startViewTransition(() => flushSync(update));
+    if (document.startViewTransition && wide && !calm()) document.startViewTransition(() => flushSync(update)).ready.catch(() => {}); // a fast player skips the animation
     else flushSync(update);
   };
 

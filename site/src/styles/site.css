@@ -307,5 +307,13 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 .bigcat .row { justify-content: center; align-items: center; gap: 12px; } .bigcat .row:empty { display: none; }
 .wardrobe { display: flex; gap: 12px; } .costume { overflow: hidden; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; font: 400 24px/1 'Bowlby One', sans-serif; } .costume .catface { width: 40px; height: 40px; }
 .contact .costume[aria-pressed='true'] { translate: 4px 4px; background: var(--dotman); box-shadow: none; }
+/* One line for the game button and all five costumes, also on a short screen. */
+@media (min-width: 1000px) and (max-height: 800px) { .bigcat.capped .wardrobe { gap: 8px; } .bigcat.capped .costume { width: 40px; height: 40px; } .bigcat.capped .costume .catface { width: 31px; height: 31px; } }
+/* All five together, once you have found them. On a phone they stand in front of the big cat. */
+.contact { position: relative; overflow: clip; } .family { position: absolute; z-index: 1; left: 64px; bottom: 0; display: flex; gap: 14px; pointer-events: none; }
+.kitten { width: clamp(64px, 6.6vw, 104px); animation: join .5s calc(var(--nth) * .13s + .3s) cubic-bezier(.3, 1.5, .5, 1) backwards; } .kitten .fur { stroke: var(--ink); stroke-width: 4; } .kitten:nth-child(even) { margin-bottom: -14px; } @keyframes join { from { translate: 0 170%; } }
+.flash { position: fixed; inset: 0; z-index: 9; background: #fff; opacity: 0; pointer-events: none; animation: flash .7s; } @keyframes flash { from { opacity: 1; } }
+@media (max-width: 999px) { .family { left: 0; right: 0; justify-content: center; gap: 6px; } .kitten { width: 64px; } }
+@media (prefers-reduced-motion: reduce) { .flash { display: none; } }
 /* The email address must leave enough room for the cat next to it. */
 @media (min-width: 1000px) { .mail { font-size: clamp(26px, 2.75vw, 44px); } }

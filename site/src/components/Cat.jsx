@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { onFinished } from '../lib/played.js';
 import { onKept } from '../lib/mugs.js';
 import { onFound } from '../lib/found.js';
+import { familyPhoto } from '../lib/photo.js';
 import { useLook } from '../lib/look.js';
 import CatFace, { COSTUMES } from './CatFace.jsx';
 import Mug from './Mug.jsx';
@@ -56,14 +57,16 @@ export default function Cat() {
   useEffect(() => onKept(setGift), []);
   const [owned, setOwned] = useState([]); // what the cats you found were wearing
   const [hint, setHint] = useState(''); // where a cat you missed is hiding
-  useEffect(() => onFound((all) => { setOwned(all); setHint(''); }), []);
+  useEffect(() => onFound((all) => { setOwned(all); setHint(all.length === HIDDEN.length ? 'You found all of us. Family photo!' : ''); }), []);
   const [off, setOff] = useState([]); // what you took off again
   const wear = owned.filter((c) => !off.includes(c));
+  const [shot, setShot] = useState(0); // how many photos you took
   const [mood, setMood] = useState('');
   const [angry, setAngry] = useState(''); // what it says while it is angry
   const pokes = useRef({ count: 0, at: 0 });
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const root = useRef(null);
   const face = useRef(null);
   const look = useLook(face, email);
   const [memory, missed] = remember(done);
@@ -101,18 +104,34 @@ export default function Cat() {
     if (mood) setAngry("I'm not getting changed for you.");
     else setOff(off.includes(costume) ? off.filter((c) => c !== costume) : [...off, costume]);
   }
+  async function photo() {
+    let text = mood === 'mad' ? "That's my good side." : 'Everyone looked at the camera. That never happens.';
+    try {
+      const big = root.current.querySelector('.pet svg');
+      const url = URL.createObjectURL(await familyPhoto({ big, kittens: [...document.querySelectorAll('.family svg')], mug: root.current.querySelector('.gift') }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'family-photo.png';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setShot((s) => s + 1);
+    } catch { text = 'Somebody blinked. Try again.'; }
+    if (mood) setAngry(text); else { setAngry(''); setHint(text); }
+  }
   function clue(text) { if (!mood) { setAngry(''); setHint(text); } }
 
   return (
-    <div className={`bigcat ${owned.includes('quantum') ? 'roomy' : ''} ${owned.includes('fetch') && owned.length > 1 ? 'capped' : ''}`}>
+    <div ref={root} className={`bigcat ${owned.includes('quantum') ? 'roomy' : ''} ${owned.includes('fetch') && owned.length > 1 ? 'capped' : ''}`}>
       <p className="bubble" role="status">{angry || hint || (n ? lines[n - 1] : memory)}</p>
       <div className="row">
-        {!n && !angry && missed && <button className="btn" onClick={() => document.querySelector(`.dock .${missed[0]}`).click()}>{missed[2]}</button>}
+        {!unseen && (!shot || !missed) && <button className="btn" onClick={photo}>Say cheese</button>}
+        {(unseen || shot > 0) && !n && !angry && missed && <button className="btn" onClick={() => document.querySelector(`.dock .${missed[0]}`).click()}>{missed[2]}</button>}
         {owned.length > 0 && <div className="wardrobe">{HIDDEN.map(([game, text]) => (owned.includes(game)
           ? <button key={game} className="btn costume" aria-pressed={wear.includes(game)} aria-label={COSTUMES[game].name} title={COSTUMES[game].name} onClick={() => dress(game)}><svg className="catface" viewBox={COSTUMES[game].box} aria-hidden="true">{COSTUMES[game].drawing}</svg></button>
           : <button key={game} className="btn costume" aria-label="A cat you have not found. Get a clue." title="Get a clue" onClick={() => clue(text)}>?</button>))}</div>}
       </div>
       <button className="pet" onClick={poke} aria-label="Pet the cat"><CatFace ref={face} look={look} mood={mood} wear={wear} /></button>
+      {shot > 0 && <i key={shot} className="flash" />}
       {gift && <Mug art={gift} className="gift" role="img" aria-label="The mug you drew on" />}
     </div>
   );
