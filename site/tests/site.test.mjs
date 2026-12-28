@@ -49,13 +49,15 @@ test('nothing is wider than the screen, and every slide fits', async () => {
   if (!phone) assert.deepEqual(tall, []);
 });
 
-test('two notches of the wheel move one slide, and one alone goes back', { skip }, async () => {
+test('one notch of the wheel is one slide, and so is a quick spin', { skip }, async () => {
   assert.equal(await slideNow(), 'first');
   await page.wheel(100);
-  assert.equal(await slideNow(), 'first');
-  await page.wheel(100, 2);
   assert.equal(await slideNow(), 'dotman');
-  await page.wheel(-100, 2);
+  await page.wheel(-100);
+  assert.equal(await slideNow(), 'first');
+  await page.wheel(120, 4);
+  assert.equal(await slideNow(), 'dotman');
+  await page.wheel(-120, 4);
   assert.equal(await slideNow(), 'first');
 });
 
@@ -74,6 +76,11 @@ test('every link on the site leads somewhere', async () => {
     else if (link.startsWith('/')) assert.equal((await fetch(site.url + link)).status, 200, link);
     else assert.match(link, /^(https:|mailto:|tel:)/);
   }
+});
+
+test('links that leave the page open a new tab, and the others stay', async () => {
+  const wrong = await page.run(() => [...document.querySelectorAll('a[href]')].filter((a) => (/^https?:|\.pdf$/.test(a.getAttribute('href'))) !== (a.target === '_blank')).map((a) => a.outerHTML));
+  assert.deepEqual(wrong, []);
 });
 
 test('a page that does not exist says so', async () => {
@@ -130,10 +137,12 @@ test('the red button breaks the site, and one press fixes it', async () => {
   for (let i = 0; i < 5; i++) { await page.run(() => document.querySelector('.boom').click()); await wait(300); }
   assert.ok(await page.run(() => document.documentElement.dataset.wreck));
   const cut = await page.run(() => [...document.querySelectorAll('.history button')].filter((b) => { const r = b.getBoundingClientRect(); const row = b.closest('ol')?.getBoundingClientRect(); return r.left < (row?.left ?? 0) - 1 || r.right > (row?.right ?? innerWidth) + 1 || r.bottom > innerHeight; }).map((b) => b.textContent));
+  await page.picture('saves');
   assert.deepEqual(cut, [], 'these saves are cut off');
   await wait(1500);
   await page.press('.history', 'Fix everything');
   await page.until('the site is whole again', () => !document.documentElement.dataset.wreck && document.querySelector('.dont .command'));
+  await page.until('the bar closes by itself', () => !document.querySelector('.history'));
 });
 
 test('the cat is only safe on the Moon if you follow the notes', async () => {
@@ -231,4 +240,18 @@ test('the big cat lives in Cairo', async () => {
   await page.end();
   assert.match(await says(), /^It's the weekend in Cairo\./);
   await page.picture('evening');
+});
+
+test('no costume covers the sleeping letters', async () => {
+  await page.go(`${site.url}/`, '2027-01-13T01:10:00Z');
+  for (const cat of [CATS[2], CATS[1], CATS[0], CATS[3], CATS[4]]) {
+    if (cat[0] === 'bookshop') { await page.run(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(900); }
+    await catchCat(cat);
+  }
+  await page.end();
+  await page.until('it sleeps in all five', () => document.querySelector('.pet .asleep') && document.querySelectorAll('.pet :is(.hat, .mirror, .glasses, .helmet, .cap)').length === 5);
+  assert.ok(await page.run(() => document.querySelector('.pet .asleep').lastElementChild.matches('.zzz')), 'something is drawn over the letters');
+  await page.run(() => document.querySelectorAll('.zzz path').forEach((p) => { p.style.animation = 'none'; }));
+  assert.ok(await page.run(() => [...document.querySelectorAll('.zzz path')].every((p) => { const b = p.getBoundingClientRect(); return b.left > 0 && b.right < document.documentElement.clientWidth; })), 'a letter is off the screen');
+  await page.picture('asleep-dressed');
 });

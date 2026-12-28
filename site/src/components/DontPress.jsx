@@ -26,6 +26,7 @@ export default function DontPress() {
   const timer = useRef(0);
   const root = useRef(null);
   const bars = useRef(null); // the row of saves
+  const boom = useRef(null);
   const show = (n) => { place.current = n; setAt(n); wreck(WAYS.slice(0, n), calm()); };
 
   useArrive(root, () => setNudge(true));
@@ -41,15 +42,22 @@ export default function DontPress() {
     show(n);
   }
   // Passes every save on the way, so you watch each disaster undo itself.
-  function goTo(to) {
+  // Fix everything also closes the bar when it's done.
+  function goTo(to, andClose = false) {
     clearTimeout(timer.current);
     setChosen(to);
     const walk = () => {
       if (place.current !== to) {
         show(calm() ? to : place.current + Math.sign(to - place.current));
-        timer.current = setTimeout(walk, calm() ? 0 : 550);
-      } else if (to === 0) finished('dotman', 'fixed my whole website');
+        timer.current = setTimeout(walk, calm() ? 0 : andClose ? 280 : 550);
+        return;
+      }
+      if (to === 0) finished('dotman', 'fixed my whole website');
       else if (to === 1) finished('dotman', 'kept my cat');
+      if (andClose) {
+        if (document.activeElement?.closest('.history')) boom.current.focus({ preventScroll: true }); // the button you pressed is about to go
+        setSaved(0);
+      }
     };
     walk();
   }
@@ -63,7 +71,7 @@ export default function DontPress() {
   }, [at, saved]);
   useEffect(() => {
     if (!saved) return undefined;
-    const key = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) goTo(0); };
+    const key = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) goTo(0, true); };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
@@ -83,10 +91,10 @@ export default function DontPress() {
     <div className="which" ref={root}>
       <div className="play dont">
         <h2>{title}</h2>
-        <p>{text}</p>
+        <p role="status">{text}</p>
         {fixed ? <code className="command">dot-man navigate c83e5f0</code> : null}
         <div className="mount">
-          <button className={`btn boom ${nudge && !saved ? 'nudge' : ''}`} aria-disabled={at === END} onClick={press}>{at === END ? 'Ouch' : at ? 'Stop it' : "Don't press"}</button>
+          <button ref={boom} className={`btn boom ${nudge && !saved ? 'nudge' : ''}`} aria-disabled={at === END} onClick={press}>{at === END ? 'Ouch' : at ? 'Stop it' : "Don't press"}</button>
           {(!saved || fixed) && <Tail line={() => (pressed.current ? "I'm still fixing what you broke." : 'Thank you for not pressing it.')} />}
         </div>
       </div>
@@ -100,7 +108,7 @@ export default function DontPress() {
                 <li key={i}><button className="save" aria-pressed={i === at} onClick={() => goTo(i)}><strong>{save || 'before you came'}</strong></button></li>
               ))}
             </ol>
-            {fixed ? <button className="btn" onClick={close}>Close</button> : <button className="btn main" onClick={() => goTo(0)}>Fix everything</button>}
+            {fixed ? <button className="btn" onClick={close}>Close</button> : <button className="btn main" onClick={() => goTo(0, true)}>Fix everything</button>}
           </div>
         </>, document.body)}
     </div>

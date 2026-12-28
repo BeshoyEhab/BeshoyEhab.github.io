@@ -104,7 +104,7 @@ const HOW = [
     <header class="slim">
       <div role="heading" aria-level="1"><a id="home-link" href="#bookshop">Bishoy Ehab</a></div>
       <nav aria-label="Quick links">
-        <a href="#work">Experience</a><a href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a><a href={gh}>GitHub</a><a href="mailto:beshoyehabhhmm@gmail.com">Email</a>
+        <a href="#work">Experience</a><a href="/Bishoy%20Ehab%20-%20CV.pdf" target="_blank">CV (PDF)</a><a href={gh} target="_blank">GitHub</a><a href="mailto:beshoyehabhhmm@gmail.com">Email</a>
       </nav>
     </header>
       <div class="hero">
@@ -114,11 +114,11 @@ const HOW = [
           <p>Fourth-year computer science student at Ain Shams University in Cairo. I <a href="#work">interned at FlyRank</a> as a back-end AI engineer, and I work mostly in Python, FastAPI and LangGraph. Now I'm looking for an AI or back-end internship or junior role.</p>
           <nav class="row" aria-label="Main links">
             <button class="btn main" data-how="quick">In 30 seconds</button>
-            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf" title="PDF">CV</a>
-            <a class="btn" href={gh}>GitHub</a>
+            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf" target="_blank" title="PDF">CV</a>
+            <a class="btn" href={gh} target="_blank">GitHub</a>
             <a class="btn" href="mailto:beshoyehabhhmm@gmail.com">Email</a>
           </nav>
-          <p class="note">The game uses the same search as my <a href={`${gh}/nilebooks-telegram-bot`}>Telegram bookshop bot</a>. It got {passed} of {exam.length} test questions right. <button class="plain" data-how="test">See the test</button> or <button class="plain" data-how="bookshop">how it works</button></p>
+          <p class="note">The game uses the same search as my <a href={`${gh}/nilebooks-telegram-bot`} target="_blank">Telegram bookshop bot</a>. It got {passed} of {exam.length} test questions right. <button class="plain" data-how="test">See the test</button> or <button class="plain" data-how="bookshop">how it works</button></p>
         </div>
         <section class="stage" id="bookshop" aria-label="Bookshop bot">
           <BeatMySearch client:load />
@@ -131,7 +131,7 @@ const HOW = [
         <div class="real">
           <p class="lead">dot-man is an undo button for Linux.</p>
           <p>It saves how your desktop, terminal and editor are set up. Break something, and one command brings it back.</p>
-          <div class="row"><button class="btn" data-how="dotman">How it works</button><a class="btn" href={`${gh}/dot-man`}>See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/">Get it on PyPI</a></div>
+          <div class="row"><button class="btn" data-how="dotman">How it works</button><a class="btn" href={`${gh}/dot-man`} target="_blank">See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/" target="_blank">Get it on PyPI</a></div>
         </div>
       </section>
 
@@ -140,7 +140,7 @@ const HOW = [
         <div class="real">
           <p class="lead">Quantum-Emulator runs real quantum programs, written in plain Python.</p>
           <p>Teleporting is one of them. No quantum library, just NumPy.</p>
-          <div class="row"><button class="btn" data-how="quantum">How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`}>See the code</a></div>
+          <div class="row"><button class="btn" data-how="quantum">How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`} target="_blank">See the code</a></div>
         </div>
       </section>
 
@@ -149,7 +149,7 @@ const HOW = [
         <div class="real">
           <p class="lead">ECG classifier sorts heartbeats, and never gets tired.</p>
           <p>A team project in Python. I wrote the pipeline that cleans each heartbeat, measures it and classifies it. My teammates improved it and built the app window. This is a game, not medical advice.</p>
-          <div class="row"><button class="btn" data-how="ecg">How it works</button><a class="btn" href={`${gh}/ECG-Project`}>See the code</a></div>
+          <div class="row"><button class="btn" data-how="ecg">How it works</button><a class="btn" href={`${gh}/ECG-Project`} target="_blank">See the code</a></div>
         </div>
       </section>
 
@@ -157,15 +157,15 @@ const HOW = [
         <DrawMug client:idle />
         <div class="real">
           <p class="lead">animated-fetch puts a coffee mug, or anything you draw, in your terminal.</p>
-          <p>The <a href={`${gh}/animated-fetch-gallery`}>gallery</a> adds more mugs, Pac-Man and Asteroids.</p>
-          <div class="row"><button class="btn" data-how="fetch">How it works</button><a class="btn" href={`${gh}/animated-fetch`}>See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/">Get it on PyPI</a></div>
+          <p>The <a href={`${gh}/animated-fetch-gallery`} target="_blank">gallery</a> adds more mugs, Pac-Man and Asteroids.</p>
+          <div class="row"><button class="btn" data-how="fetch">How it works</button><a class="btn" href={`${gh}/animated-fetch`} target="_blank">See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/" target="_blank">Get it on PyPI</a></div>
         </div>
       </section>
 
       <section class="about more" id="more">
         <h2>More things I made</h2>
         <ul class="tiles">
-          {more.map(([name, line, url, colour]) => <li><a class={`tile ${colour}`} href={url}><strong>{name}</strong><span>{line}</span></a></li>)}
+          {more.map(([name, line, url, colour]) => <li><a class={`tile ${colour}`} href={url} target="_blank"><strong>{name}</strong><span>{line}</span></a></li>)}
         </ul>
       </section>
 
@@ -193,12 +193,12 @@ const HOW = [
         <div>
           <h2>Say hello</h2>
           <p><a class="mail" href="mailto:beshoyehabhhmm@gmail.com">beshoyehabhhmm@gmail.com</a></p>
-          <p>I'm looking for an AI or back-end internship or junior role, and I build chatbots for shops on <a href="https://mostaql.com/u/beshoyehab">Mostaql</a>. You can also call <a href="tel:+201277083239">+20 127 708 3239</a>.</p>
+          <p>I'm looking for an AI or back-end internship or junior role, and I build chatbots for shops on <a href="https://mostaql.com/u/beshoyehab" target="_blank">Mostaql</a>. You can also call <a href="tel:+201277083239">+20 127 708 3239</a>.</p>
           <div class="row">
             <Copy client:idle text="beshoyehabhhmm@gmail.com" label="Copy my email" />
-            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf">CV (PDF)</a>
-            <a class="btn" href="https://www.linkedin.com/in/bishoyehab">LinkedIn</a>
-            <a class="btn" href={gh}>GitHub</a>
+            <a class="btn" href="/Bishoy%20Ehab%20-%20CV.pdf" target="_blank">CV (PDF)</a>
+            <a class="btn" href="https://www.linkedin.com/in/bishoyehab" target="_blank">LinkedIn</a>
+            <a class="btn" href={gh} target="_blank">GitHub</a>
           </div>
         </div>
         <Cat client:idle />

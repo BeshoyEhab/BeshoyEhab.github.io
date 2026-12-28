@@ -47,17 +47,15 @@ function step(way) {
   return true;
 }
 
-// The next slide follows your wheel or fingers. Turn back whenever you like. Let go and it
-// finishes the move, or goes back if you barely moved. Each slide holds for a moment when it
-// lands, so one flick is one slide, and scrolling on carries you to the next.
-const NOTCH = 0.18; // how much of a slide one notch of a mouse wheel moves
+// One notch of a mouse wheel is one slide. On a trackpad the next slide follows your fingers:
+// let go and it finishes the move, or goes back if you barely moved. Turn back whenever you like.
+// Each slide holds for a moment when it lands, so one flick is one slide.
 const ENOUGH = 0.2; // let go after this much and it goes on by itself
 const HOLD = 250; // ms a slide holds once it lands
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let drag = null; // the move being made: between slide low and low + 1, at is 0 to 1
 let landedAt = -1e4;
 let landSize = 0; // how fast you were scrolling when it landed
-let tried = { way: 0, at: -1e4 };
 let wheelAt = -1e4;
 let wheelSize = 0;
 let mouse = false;
@@ -70,7 +68,7 @@ function draw(now) {
   if (!d) return;
   const ms = Math.min(50, now - d.drawn);
   d.drawn = now;
-  d.shown += (d.at - d.shown) * (1 - Math.exp(-ms / 70));
+  d.shown += (d.at - d.shown) * (1 - Math.exp(-ms / (mouse ? 95 : 70)));
   const there = d.done && (calm.matches || Math.abs(d.at - d.shown) < 0.003);
   if (there) d.shown = d.at;
   // With reduced motion nothing moves until the move is decided, then it just changes.
@@ -86,7 +84,6 @@ function finish(at) {
   clearTimeout(letGo);
   const d = drag;
   if (!d) return;
-  if (at === d.from) tried = { way: d.from ? -1 : 1, at: performance.now() };
   d.at = at;
   d.done = true;
 }
@@ -95,7 +92,7 @@ function decide() {
   if (!d) return;
   const gone = Math.abs(d.at - d.from);
   const onward = d.way === (d.from ? -1 : 1);
-  finish(gone >= (onward ? Math.max(ENOUGH, mouse ? 0 : 150 / view) : 0.8) ? 1 - d.from : d.from);
+  finish(gone >= (onward ? Math.max(ENOUGH, 150 / view) : 0.8) ? 1 - d.from : d.from);
 }
 
 addEventListener('wheel', (e) => {
@@ -119,7 +116,7 @@ addEventListener('wheel', (e) => {
   if (!drag) {
     const since = now - landedAt;
     // A trackpad keeps sending the end of a swipe after you let go. That isn't a new one.
-    const again = pause || mouse || faster || (since > 600 && size > landSize * 0.6 && size >= 20);
+    const again = pause || (mouse && size >= 40 && size >= landSize) || faster || (since > 600 && size > landSize * 0.6 && size >= 20);
     if (now - movedAt < 500 || since < HOLD || !again) {
       if (since < 1500 || now - movedAt < 1500) { e.preventDefault(); return; }
     }
@@ -130,11 +127,13 @@ addEventListener('wheel', (e) => {
     const from = way > 0 ? 0 : 1;
     drag = { low: way > 0 ? i : i - 1, from, at: from, shown: from, way, done: false, drawn: now };
     requestAnimationFrame(draw);
-    // A slow scroller's second try goes through.
-    if (mouse && tried.way === way && now - tried.at < 900) { finish(1 - from); return; }
   }
   e.preventDefault();
   const d = drag;
+  if (mouse) { // the other way takes it back
+    if (size >= 40) { d.way = way; finish(way > 0 ? 1 : 0); }
+    return;
+  }
   if (d.done) {
     // Changed your mind while it was finishing: scroll the other way to take it back.
     if (way === (d.at ? 1 : -1) || size < 8) return;
@@ -142,10 +141,10 @@ addEventListener('wheel', (e) => {
     d.at = d.shown;
   }
   d.way = way;
-  d.at = Math.min(1, Math.max(0, d.at + way * (mouse ? NOTCH * Math.min(2, size / 100) : size / view)));
+  d.at = Math.min(1, Math.max(0, d.at + (way * size) / view));
   if (d.at === 0 || d.at === 1) { finish(d.at); return; }
   clearTimeout(letGo);
-  letGo = setTimeout(decide, mouse ? 380 : 160);
+  letGo = setTimeout(decide, 160);
 }, { passive: false });
 
 const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };

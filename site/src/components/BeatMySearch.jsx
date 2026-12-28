@@ -123,8 +123,8 @@ export default function BeatMySearch() {
           <p className="lead">You just did by hand what my bookshop bot does for every message: search, score, and decide if the answer is good enough.</p>
           <div className="panel">
             <h3>The real project</h3>
-            <p>A <a href="https://github.com/BeshoyEhab/nilebooks-telegram-bot">Telegram bot</a> for a demo bookshop and
-              a <a href="https://github.com/BeshoyEhab/technest-rag-widget">website widget</a> for a demo electronics store.
+            <p>A <a href="https://github.com/BeshoyEhab/nilebooks-telegram-bot" target="_blank">Telegram bot</a> for a demo bookshop and
+              a <a href="https://github.com/BeshoyEhab/technest-rag-widget" target="_blank">website widget</a> for a demo electronics store.
               They search products and store policies with BM25, then Groq or Gemini writes the reply. Built with Python.</p>
             <div className="row"><button className="btn" onClick={restart}>Play again</button><button className="btn" data-how="bookshop">How it works</button><button className="btn" data-how="test">See its test</button></div>
           </div>

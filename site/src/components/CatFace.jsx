@@ -32,13 +32,15 @@ export default function CatFace({ look = [0, 0], mood = '', dark = false, wear =
         </>
       ) : (
         <>
-          {mood === 'asleep' ? <><path className="mouth" d="M26 46Q35 54 44 46M56 46Q65 54 74 46" /><g className="zzz"><path d="M94 14H102L94 24H102" /><path d="M105 0H111L105 8H111" /></g></> : <g className="eyes"><g className="white"><circle cx="35" cy="46" r="9" /><circle cx="65" cy="46" r="9" /></g>
+          {mood === 'asleep' ? <path className="mouth" d="M26 46Q35 54 44 46M56 46Q65 54 74 46" /> : <g className="eyes"><g className="white"><circle cx="35" cy="46" r="9" /><circle cx="65" cy="46" r="9" /></g>
             <g transform={`translate(${look[0] * (dark ? 0.8 : 1)} ${look[1] * (dark ? 0.8 : 1)})`}><circle cx="35" cy="46" r={dark ? 5.6 : 4.5} /><circle cx="65" cy="46" r={dark ? 5.6 : 4.5} /></g></g>}
           {cross && <><path className="fur" d="M23 34V39L47 47V34ZM77 34V39L53 47V34Z" /><path className="brow" d="M23 39 46 46.5M77 39 54 46.5" /></>}
           <path className="mouth" d={cross ? 'M42 67Q46 61 50 67Q54 61 58 67' : 'M42 62Q46 68 50 62Q54 68 58 62'} />
         </>
       )}
       {Object.keys(COSTUMES).filter((c) => wear.includes(c) && !(mood === 'mad' && ['bookshop', 'ecg'].includes(c))).map((c) => <g key={c} transform={c === 'fetch' ? lift(wear) : undefined}>{COSTUMES[c].drawing}</g>)}
+      {/* Last, so no costume covers them. Above the helmet when it's on. */}
+      {mood === 'asleep' && <g className="zzz" transform={wear.includes('quantum') ? 'translate(-10 -32)' : undefined}><path d="M94 14H102L94 24H102" /><path d="M105 0H111L105 8H111" /></g>}
     </svg>
   );
 }

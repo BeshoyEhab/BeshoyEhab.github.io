@@ -13,6 +13,14 @@ const IDEAS = [
   ['..222...222..', '.22222.22222.', '2288222222222', '2282222222222', '2222222222222', '2222222222222', '.22222222222.', '..222222222..', '...2222222...', '....22222....', '.....222.....', '......2......'],
   ['....11111....', '..118888811..', '.18888888881.', '.18888888881.', '1888118118881', '1888118118881', '1888888888881', '1888881888881', '1888811188881', '1888881888881', '1888888888881', '1818818818881', '.1.11.11.111.'],
   ['......55.....', '.....5.......', '..2225222....', '.222222222...', '22822222222..', '28222222222..', '22222222222..', '22222222222..', '.222222222...', '.222222222...', '..222.222....'],
+  ['.....1.....', '....121....', '...12221...', '..1888881..', '..1866681..', '..1866681..', '..1888881..', '.121888121.', '12218881221', '12211111221', '.11.343.11.', '....343....', '.....4.....'],
+  ['3333333333333', '3333333333333', '.44444444444.', '.42244444444.', '..224442244..', '..444442244..', '...4444444...', '...4422444...', '....42244....', '....44444....', '.....444.....', '......4......'],
+  ['.....4444....', '....444444...', '....444144...', '....44444433.', '....444444333', '.....4444....', '4...444444...', '44.444444444.', '4444433344444', '.44433334444.', '.44444444444.', '..444444444..', '6666666666666'],
+  ['......7......', '.....555.....', '.....585.....', '.55..555.....', '.55..555..55.', '.55..585..55.', '.5555555..55.', '..555555555..', '.....585.....', '.....555.....', '...3333333...', '...3333333...', '....33333....', '....33333....'],
+  ['......3333.....', '...33333333...3', '..3333388333.33', '.31333388333333', '333333388333333', '.33333388333333', '..3333388333.33', '...33333333...3', '......3333.....'],
+  ['.....66666.....', '....6668666....', '....6666666....', '..11111111111..', '.1141141141411.', '..11111111111..', '....4444444....', '....4444444....', '...444444444...', '...444141444...', '..44441114444..', '..44441114444..', '..44444444444..'],
+  ['...11111...', '..1111111..', '.188111881.', '.181131181.', '.111333111.', '11188888111', '11888888811', '11888888811', '1.1888881.1', '..1888881..', '...11111...', '..333.333..'],
+  ['....2222222....', '..22333333322..', '.2233444443322.', '.2334455544332.', '223445666544322', '234456...654432', '234456...654432', '88886.....68888', '88888.....88888', '.888.......888.'],
 ];
 function picture(rows) {
   const art = new Uint8Array(EMPTY);
@@ -27,6 +35,7 @@ export default function DrawMug() {
   const [art, setArt] = useState(EMPTY);
   const [colour, setColour] = useState(2);
   const [mine, setMine] = useState(false); // is the drawing the visitor's, or the example?
+  const [helped, setHelped] = useState(false); // did they ask for a picture?
   const [busy, setBusy] = useState(null); // how much of the GIF is done
   const [say, setSay] = useState('');
   const [cursor, setCursor] = useState(-1); // for drawing with the keyboard
@@ -121,10 +130,11 @@ export default function DrawMug() {
     touched.current = true;
     clearTimeout(timer.current);
     idea.current = (idea.current + 1) % IDEAS.length;
+    setHelped(true);
     change(picture(IDEAS[idea.current]));
     done();
   }
-  function clear() { start(); show(EMPTY); setMine(false); setSay(''); keep(null); }
+  function clear() { start(); show(EMPTY); setMine(false); setHelped(false); setSay(''); keep(null); }
   async function download() {
     if (busy !== null || blank) return;
     touched.current = true;
@@ -164,7 +174,7 @@ export default function DrawMug() {
         </div>
         <div className="row">
           <button className="btn main" aria-disabled={busy !== null || blank} onClick={download}>{busy === null ? 'Download the GIF' : `Making it, ${busy}%`}</button>
-          {say === 'saved' ? <Copy text={INSTALL} label="Copy the command" /> : <button className="btn" onClick={surprise}>I can't draw</button>}
+          {say === 'saved' ? <Copy text={INSTALL} label="Copy the command" /> : <button className="btn" onClick={surprise}>{helped ? 'Another one' : "I can't draw"}</button>}
           <button className="btn" aria-disabled={blank} onClick={clear}>Clear</button>
         </div>
       </div>
