@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const DIST = process.env.DIST || fileURLToPath(new URL('../dist', import.meta.url));
 const SHOTS = process.env.SHOTS || join(tmpdir(), 'portfolio-shots');
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 export const SIZES = {
   desk: [1440, 900], laptop: [1280, 680], small: [1366, 625], big: [1920, 1080], phone: [390, 800],
   calm: [1100, 800], // somebody who asked for less motion

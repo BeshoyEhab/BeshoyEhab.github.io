@@ -116,6 +116,8 @@ test('the red button breaks the site, and one press fixes it', async () => {
   await page.slide('dotman');
   for (let i = 0; i < 5; i++) { await page.run(() => document.querySelector('.boom').click()); await wait(300); }
   assert.ok(await page.run(() => document.documentElement.dataset.wreck));
+  const cut = await page.run(() => [...document.querySelectorAll('.history button')].filter((b) => { const r = b.getBoundingClientRect(); const row = b.closest('ol')?.getBoundingClientRect(); return r.left < (row?.left ?? 0) - 1 || r.right > (row?.right ?? innerWidth) + 1 || r.bottom > innerHeight; }).map((b) => b.textContent));
+  assert.deepEqual(cut, [], 'these saves are cut off');
   await wait(1500);
   await page.press('.history', 'Fix everything');
   await page.until('the site is whole again', () => !document.documentElement.dataset.wreck && document.querySelector('.dont .command'));

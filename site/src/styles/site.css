@@ -232,7 +232,11 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 :is(.first, .project, .about, .contact) { transition: rotate .5s; }
 [data-wreck~='flip'] :is(.first, .project, .about, .contact) { rotate: 180deg; }
 [data-wreck~='paint'] :is(.first, .project, .about, .contact) { filter: invert(1) hue-rotate(75deg); }
-@media (max-width: 999px) { .history { flex-wrap: wrap; padding: 10px 16px; } .history p { flex: 1 1 100%; } .history ol { flex-basis: 40%; } }
+@media (max-width: 999px) { .history { flex-wrap: wrap; padding: 10px 16px; } .history ol { order: 1; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; } .history p { flex: 1 1 50%; } .history .save { padding: 6px 11px; font-size: 16px; } }
+/* One row of buttons, so the game still shows on the first screen. The email is also at the end. */
+@media (max-width: 420px) { .intro .row [href^='mailto'] { display: none; } }
+/* Before you play, the box ends where the cards end. */
+@media (min-width: 1000px) { :root:not([data-playing]) .stage { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { :is(.first, .project, .about, .contact) { transition: none; } .intruder { animation: none; } }
 [data-wreck] main { overflow-x: clip; }
 
