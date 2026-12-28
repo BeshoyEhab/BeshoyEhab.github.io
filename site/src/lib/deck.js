@@ -101,7 +101,9 @@ function decide() {
 addEventListener('wheel', (e) => {
   const panel = document.querySelector('dialog[open]');
   if (panel) { // the page behind an open panel stays where it is
-    if (!panel.contains(e.target) || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
+    const box = panel.getBoundingClientRect(); // the dark part around a panel also counts as the panel
+    const beside = e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+    if (beside || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
     return;
   }
   if (!wide.matches || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;

@@ -1,4 +1,5 @@
-// The cat from the dot-man desktop. mood is '', 'cross' or 'mad' (it turns its back on you),
+// The cat from the dot-man desktop. mood is '', 'asleep', 'cross' or 'mad' (it turns its back on you),
+// dark gives it the big eyes cats have in the evening,
 // and wear lists the costumes it has on. Every costume has the colour of its project.
 const EARS = 'M12 6 34 22H66L88 6V54Q88 78 88 80H12Q12 78 12 54Z';
 const FLAT = 'M2 27 34 22H66L98 27 88 38V54Q88 78 88 80H12Q12 78 12 54V38Z';
@@ -17,7 +18,7 @@ export const COSTUMES = {
 // The cap sits on the hat or the mirror. The helmet is so big that the cap looks tiny on it.
 const lift = (wear) => (wear.includes('quantum') ? 'translate(50 -15) scale(.7) translate(-50 -27)' : wear.some((c) => c === 'dotman' || c === 'ecg') ? 'translate(0 -22)' : undefined);
 
-export default function CatFace({ look = [0, 0], mood = '', wear = [], ref }) {
+export default function CatFace({ look = [0, 0], mood = '', dark = false, wear = [], ref }) {
   const cross = mood === 'cross';
   return (
     <svg ref={ref} className={`catface ${mood}`} viewBox="0 0 100 78" aria-hidden="true">
@@ -31,8 +32,8 @@ export default function CatFace({ look = [0, 0], mood = '', wear = [], ref }) {
         </>
       ) : (
         <>
-          <g className="eyes"><g className="white"><circle cx="35" cy="46" r="9" /><circle cx="65" cy="46" r="9" /></g>
-            <g transform={`translate(${look[0]} ${look[1]})`}><circle cx="35" cy="46" r="4.5" /><circle cx="65" cy="46" r="4.5" /></g></g>
+          {mood === 'asleep' ? <><path className="mouth" d="M26 46Q35 54 44 46M56 46Q65 54 74 46" /><g className="zzz"><path d="M94 14H102L94 24H102" /><path d="M105 0H111L105 8H111" /></g></> : <g className="eyes"><g className="white"><circle cx="35" cy="46" r="9" /><circle cx="65" cy="46" r="9" /></g>
+            <g transform={`translate(${look[0] * (dark ? 0.8 : 1)} ${look[1] * (dark ? 0.8 : 1)})`}><circle cx="35" cy="46" r={dark ? 5.6 : 4.5} /><circle cx="65" cy="46" r={dark ? 5.6 : 4.5} /></g></g>}
           {cross && <><path className="fur" d="M23 34V39L47 47V34ZM77 34V39L53 47V34Z" /><path className="brow" d="M23 39 46 46.5M77 39 54 46.5" /></>}
           <path className="mouth" d={cross ? 'M42 67Q46 61 50 67Q54 61 58 67' : 'M42 62Q46 68 50 62Q54 68 58 62'} />
         </>

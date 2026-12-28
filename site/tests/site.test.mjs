@@ -93,6 +93,16 @@ test('How it works opens and closes', async () => {
   }
 });
 
+test('the page stays still behind an open panel', { skip }, async () => {
+  await page.press('.first', 'See the test');
+  await page.until('a panel long enough to scroll', () => { const d = document.querySelector('dialog[open]'); return d && d.scrollHeight > d.clientHeight; });
+  await page.wheel(100, 4, 8); // beside the panel
+  assert.equal(await page.run(() => scrollY), 0);
+  await page.wheel(100, 4); // on it
+  assert.ok(await page.run(() => document.querySelector('dialog[open]').scrollTop > 0), 'the panel does not scroll');
+  assert.equal(await page.run(() => scrollY), 0);
+});
+
 test('the bookshop game can be played to the end', async () => {
   for (let i = 0; i < 4; i++) {
     await page.until('cards to pick', () => { const c = document.querySelector('#bookshop .game:not(.open) .card'); c?.click(); return c; });
@@ -185,4 +195,25 @@ test('the big cat gets angry when you poke it too much', async () => {
   await page.until('it is cross', () => document.querySelector('.bigcat .bubble').textContent === 'Stop it.');
   await page.run(() => { for (let i = 0; i < 6; i++) document.querySelector('.pet').click(); });
   await page.until('it turns its back', () => document.querySelector('.bigcat .tail'));
+});
+
+test('the big cat lives in Cairo', async () => {
+  const says = () => page.text('.bigcat .bubble');
+  await page.go(`${site.url}/`, '2027-01-13T01:10:00Z'); // 3:10 at night there
+  await page.end();
+  await page.until('it sleeps', () => document.querySelector('.pet .asleep'));
+  assert.equal(await says(), "It's 3 AM in Cairo. Shh.");
+  await page.picture('asleep');
+  await page.run(() => document.querySelector('.pet').click());
+  await page.until('it wakes up', () => !document.querySelector('.pet .asleep'));
+  assert.match(await says(), /It's 3 AM here/);
+  await page.go(`${site.url}/`, '2027-01-13T06:00:00Z');
+  await page.end();
+  assert.match(await says(), /^Good morning from Cairo\. I need a coffee/);
+  await page.press('.bigcat', 'Draw on it');
+  await page.until('the mug', () => Math.abs(document.getElementById('fetch').getBoundingClientRect().top) < 40);
+  await page.go(`${site.url}/`, '2027-01-15T18:00:00Z'); // a Friday evening
+  await page.end();
+  assert.match(await says(), /^It's the weekend in Cairo\./);
+  await page.picture('evening');
 });

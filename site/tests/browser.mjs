@@ -71,10 +71,14 @@ export async function open(size) {
   if (size === 'phone') await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   if (size === 'calm') await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
+  let clock;
   return {
     size, errors, run, until, send,
     // Runs before the page does. It catches downloads instead of saving them.
-    async go(url) {
+    // The clock starts at a quiet Wednesday noon in Cairo, so the cat is awake whenever this runs.
+    async go(url, at = '2027-01-13T10:00:00Z') {
+      if (clock) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: clock });
+      clock = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const real = Date.now; const off = ${Date.parse(at)} - real(); Date.now = () => real() + off; }` })).identifier;
       await send('Page.navigate', { url: 'about:blank' });
       errors.length = 0;
       await send('Page.navigate', { url });
@@ -100,8 +104,8 @@ export async function open(size) {
       b.click();
     }, area, words),
     text: (q) => run((x) => document.querySelector(x)?.textContent ?? null, q),
-    async wheel(dy, times = 1) {
-      for (let i = 0; i < times; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: width / 2, y: 300, deltaX: 0, deltaY: dy }); await wait(50); }
+    async wheel(dy, times = 1, x = width / 2) {
+      for (let i = 0; i < times; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y: 300, deltaX: 0, deltaY: dy }); await wait(50); }
       await wait(1400);
     },
     async key(key) { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { End: 35, Home: 36, Escape: 27 }[key] }); await wait(100); },

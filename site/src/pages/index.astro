@@ -50,14 +50,14 @@ const HOW = [
     ['What goes wrong', 'Ask for your money back and the search finds used books. So a language model reads the top three before it answers.'],
   ] },
   { of: 'dotman', name: 'dot-man', facts: [
-    ['What it saves', 'On Linux, your wallpaper, terminal and editor are set up by small text files spread all over your computer. dot-man finds them and keeps them together.'],
-    ['Why git', 'Each setup is a git branch, one for home and one for work. Git already knows how to save, compare and go back, so I built on that.'],
-    ['The hard part', 'Those files often hide passwords. dot-man finds them and locks them in an encrypted vault on your computer before it saves anything.'],
+    ['What it saves', 'The small text files that set up your wallpaper, terminal and editor. They are spread all over your computer, and dot-man keeps them together.'],
+    ['Why git', 'It already knows how to save, compare and go back. It also never forgets, so dot-man locks your passwords in an encrypted vault first.'],
+    ['The bug in the undo button', 'Every file it brought back was missing its last character. My tests missed it, because they only pretended to use git. Running it for real found it.'],
   ] },
   { of: 'quantum', name: 'Quantum-Emulator', facts: [
-    ['Written by hand', 'It has its own small programming language. The gates, the measuring and the language itself are all in the code, following a textbook.'],
+    ['Written by hand', 'It has its own small programming language. It runs 17 example programs, from a quantum dice to teleportation.'],
     ['Why it stops at 20 qubits', 'Every extra qubit doubles the numbers to keep track of. At 20 that is already a million.'],
-    ['What it can run', '17 example programs, from a quantum dice to teleportation.'],
+    ['The 16 TB mistake', 'One line that asked for 40 qubits tried to take 16 TB of memory. Now it checks the size first, and says no.'],
   ] },
   { of: 'ecg', name: 'the ECG classifier', facts: [
     ['One method was not enough', 'The first one got 98.65% on one kind of odd heartbeat and about half on another. So we used a different method for each kind.'],
@@ -86,7 +86,7 @@ const HOW = [
     <meta property="og:image" content={`${site}og.png`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Bishoy Ehab's portfolio, with a game: can you search better than my bot?" />
+    <meta property="og:image:alt" content="A big red button that says: Don't press. A cat is hiding behind it." />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <meta name="theme-color" content="#E4ECF4" />
