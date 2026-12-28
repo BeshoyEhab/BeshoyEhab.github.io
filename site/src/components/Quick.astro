@@ -1,0 +1,26 @@
+---
+// Everything a busy person needs, while a clock runs for 30 seconds. how.js opens it and runs the clock.
+const { cv, email } = Astro.props;
+const made = [
+  ['bookshop', 'Bookshop bot', "admits when it doesn't know"],
+  ['dotman', 'dot-man', 'an undo button for Linux'],
+  ['quantum', 'Quantum-Emulator', 'quantum programs in Python'],
+  ['ecg', 'ECG classifier', 'team project, 8 wrong of 594'],
+  ['fetch', 'animated-fetch', 'a steaming mug in a terminal'],
+];
+---
+<dialog class="how quick" id="how-quick" aria-labelledby="how-quick-title">
+  <h2 id="how-quick-title" tabindex="-1" autofocus>Me, in 30 seconds</h2>
+  <div class="clock" aria-hidden="true"><i></i></div>
+  <dl>
+    <dt>What I want</dt>
+    <dd>An AI or back-end internship or junior role. I'm in my fourth year of computer science in Cairo.</dd>
+    <dt>Where I've worked</dt>
+    <dd>FlyRank, as a back-end AI intern. I built services for AI agents.</dd>
+    <dt>What I made</dt>
+    <dd><ul>{made.map(([id, name, line]) => <li class={id}><strong>{name}</strong>, {line}</li>)}</ul></dd>
+    <dt>What I use</dt>
+    <dd>Python, FastAPI, LangGraph, SQL and Linux.</dd>
+  </dl>
+  <form method="dialog"><div class="row"><a class="btn main" href={cv}>CV (PDF)</a><a class="btn" href={`mailto:${email}`}>Email</a><button class="btn">Close</button></div><p class="late" role="status"></p></form>
+</dialog>

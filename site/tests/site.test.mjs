@@ -93,6 +93,19 @@ test('How it works opens and closes', async () => {
   }
 });
 
+test('the 30 second card keeps its word', async () => {
+  await page.run(() => { const real = setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms === 30000 ? 800 : ms, ...a); });
+  await page.press('.intro', 'In 30 seconds');
+  await page.until('the card', () => document.querySelector('#how-quick[open]'));
+  const { cut, wide } = await page.run(() => { const d = document.getElementById('how-quick'); return { cut: d.scrollHeight - d.clientHeight, wide: d.scrollWidth - d.clientWidth }; });
+  assert.ok(cut <= 0, `${cut}px of the card is hidden`);
+  assert.ok(wide <= 0, 'the card scrolls sideways');
+  await page.picture('quick');
+  await page.until('time is up', () => /^That was 30 seconds/.test(document.querySelector('.late').textContent));
+  await page.press('#how-quick', 'Close');
+  await page.until('it closes', () => !document.querySelector('dialog[open]'));
+});
+
 test('the page stays still behind an open panel', { skip }, async () => {
   await page.press('.first', 'See the test');
   await page.until('a panel long enough to scroll', () => { const d = document.querySelector('dialog[open]'); return d && d.scrollHeight > d.clientHeight; });

@@ -235,6 +235,13 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 @media (max-width: 999px) { .history { flex-wrap: wrap; padding: 10px 16px; } .history ol { order: 1; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; } .history p { flex: 1 1 50%; } .history .save { padding: 6px 11px; font-size: 16px; } }
 /* One row of buttons, so the game still shows on the first screen. The email is also at the end. */
 @media (max-width: 420px) { .intro .row [href^='mailto'] { display: none; } }
+/* Me, in 30 seconds. The clock empties while you read. */
+.quick { width: min(600px, calc(100vw - 32px)); } .quick .clock { height: 14px; margin: 0 -32px; border-bottom: var(--line); background: var(--surface); } .quick .clock i { display: block; height: 100%; background: var(--right); transform-origin: 0 50%; } .quick[open] .clock i { animation: empty 30s linear forwards; } @keyframes empty { to { transform: scaleX(0); } }
+.quick dt { margin-top: 14px; } .quick ul { margin: 0; padding: 0; list-style: none; } .quick li { padding-left: 24px; background: linear-gradient(var(--c), var(--c)) 0 .42em / 14px 14px no-repeat; } .quick li + li { margin-top: 4px; }
+.quick .bookshop { --c: var(--bookshop); } .quick .dotman { --c: var(--dotman); } .quick .quantum { --c: var(--quantum); } .quick .ecg { --c: var(--ecg); } .quick .fetch { --c: var(--fetch); }
+.quick form { margin-top: 18px; } .quick .late { margin-top: 14px; font-weight: 700; } .quick .late:empty { display: none; }
+@media (max-width: 560px) { .quick { padding: 24px 20px; font-size: 17px; line-height: 1.4; } .quick h2 { margin: -24px -20px 0; padding: 16px 20px; } .quick .clock { margin: 0 -20px; } .quick .btn { padding: 8px 14px; } .quick dt { margin-top: 11px; font-size: 18px; } .quick dd { margin-top: 0; } }
+@media (max-height: 800px) and (min-width: 1000px) { .quick { padding-block: 20px; font-size: 17px; line-height: 1.4; } .quick h2 { margin-top: -20px; padding-block: 12px; } .quick dt { margin-top: 7px; font-size: 18px; } .quick dd { margin-top: 0; } .quick form { margin-top: 12px; } }
 /* Before you play, the box ends where the cards end. */
 @media (min-width: 1000px) { :root:not([data-playing]) .stage { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { :is(.first, .project, .about, .contact) { transition: none; } .intruder { animation: none; } }
