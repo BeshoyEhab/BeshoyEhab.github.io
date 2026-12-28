@@ -1,25 +1,23 @@
-name: Publish the site
+name: Test and publish the site
 
+# Every push is tested on a computer and a phone, and only goes live if nothing broke.
+# Run it by hand to test all six sizes.
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -36,5 +34,46 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["desk","laptop","small","big","calm","phone"]' || '["desk","phone"]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The same files that will be published.
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - run: mkdir -p site/dist && tar -xf artifact.tar -C site/dist
+      - run: npm test
+        working-directory: site
+        env:
+          SIZE: ${{ matrix.size }}
+          SHOTS: ${{ runner.temp }}/shots
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures-${{ matrix.size }}
+          path: ${{ runner.temp }}/shots
+
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
