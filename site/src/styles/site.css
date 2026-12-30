@@ -122,6 +122,8 @@ code, pre { font: 17px/1.6 'IBM Plex Mono', monospace; }
 dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 .contact { padding: 72px 64px; background: var(--ink); color: #fff; }
 .contact :focus-visible { outline-color: #fff; box-shadow: none; }
+/* The BestPortfolio strip looks like the buttons above it. It picks its own light look from this white. Nothing shows while it is empty. */
+[data-bestportfolio-badge]:not(:empty) { width: fit-content; max-width: 100%; overflow: hidden; border: var(--line); border-radius: 12px; background: var(--surface); box-shadow: 6px 6px 0 var(--bookshop); }
 .contact p:not(:has(.mail)) { max-width: 62ch; } .mail { font: 400 clamp(14px, 4.7vw, 44px)/1.2 'Bowlby One', sans-serif; }
 
 /* Project row */
