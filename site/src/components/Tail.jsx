@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useHiding } from '../lib/hiding.js';
 import { useLook } from '../lib/look.js';
 import CatFace from './CatFace.jsx';
@@ -10,10 +10,12 @@ function pick(old) {
 }
 
 // The cat behind the big red button. Only the tip of its tail shows. Its head comes out at the upper corner.
-export default function Tail({ line }) {
-  const { spot, state, says, tip, hands } = useHiding('dotman', pick, line);
+// It is a builder: it comes out when you broke at least four things and fixed them one by one, without the big blue button.
+export default function Tail({ earned, lazy }) {
+  const { spot, state, says, tip, hands, tease, solve } = useHiding('dotman', pick, ['I only work with people who fix things.', 'By hand. I do not trust big buttons.', 'Break four things or more, then fix them one by one. Never press Fix everything.'], () => 'You did that by hand? You are hired.');
   const face = useRef(null);
   const look = useLook(face);
+  useEffect(() => { if (!spot) return; if (earned) solve(); else if (lazy) tease('The big blue button? Lazy.'); }, [Boolean(spot), earned, lazy]);
   if (!spot) return null;
   const up = Math.sin((spot.up * Math.PI) / 180);
   return (

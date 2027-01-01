@@ -3,9 +3,12 @@ import { flushSync } from 'react-dom';
 import { CUTOFF, pick, search } from '../lib/search.js';
 import { START, customers } from '../lib/rounds.js';
 import { finished } from '../lib/played.js';
+import Icon from './Icon.jsx';
 import Lurker from './Lurker.jsx';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const QUESTION = 'Can you search better than my bot?'; // its letters can be pressed, see Lurker.jsx
 
 function Bars({ question }) {
   return (
@@ -126,7 +129,7 @@ export default function BeatMySearch() {
             <p>A <a href="https://github.com/BeshoyEhab/nilebooks-telegram-bot" target="_blank">Telegram bot</a> for a demo bookshop and
               a <a href="https://github.com/BeshoyEhab/technest-rag-widget" target="_blank">website widget</a> for a demo electronics store.
               They search products and store policies with BM25, then Groq or Gemini writes the reply. Built with Python.</p>
-            <div className="row"><button className="btn" onClick={restart}>Play again</button><button className="btn" data-how="bookshop">How it works</button><button className="btn" data-how="test">See its test</button></div>
+            <div className="row"><button className="btn" onClick={restart}><Icon of="again" />Play again</button><button className="btn" data-how="bookshop">How it works</button><button className="btn" data-how="test">See its test</button></div>
           </div>
         </div>
         <FoolIt />
@@ -141,7 +144,7 @@ export default function BeatMySearch() {
   return (
     <div className={`game ${open ? 'open' : ''}`} ref={root}>
       <div>
-        <h2>Can you search better than my bot?</h2>
+        <h2 aria-label={QUESTION}>{[...QUESTION].map((c, i) => (/[a-z]/i.test(c) ? <span key={i} className="letter" aria-hidden="true">{c}</span> : c))}</h2>
         <p className="status">{round === 0 && !open
           ? 'A customer walks into my demo bookshop. Pick the card that answers. My bot is picking too.'
           : `Customer ${round + 1} of ${ROUNDS.length}. You ${score.you}, my bot ${score.bot}.`}</p>

@@ -104,8 +104,8 @@ export async function open(size) {
       b.click();
     }, area, words),
     text: (q) => run((x) => document.querySelector(x)?.textContent ?? null, q),
-    async wheel(dy, times = 1, x = width / 2) {
-      for (let i = 0; i < times; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y: 300, deltaX: 0, deltaY: dy }); await wait(50); }
+    async wheel(dy, times = 1, x = width / 2, gap = 50) {
+      for (let i = 0; i < times; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y: 300, deltaX: 0, deltaY: dy }); await wait(gap); }
       await wait(1400);
     },
     async key(key) { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { End: 35, Home: 36, Escape: 27 }[key] }); await wait(100); },

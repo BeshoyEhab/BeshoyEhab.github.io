@@ -33,6 +33,18 @@ const EASY = [
     right: 'Do you ship internationally?',
     lesson: 'It has no idea what the Moon is, but "ship" was enough.',
   },
+  {
+    question: 'Do you have the book about a boy wizard?',
+    cards: [{ title: 'The Alchemist', detail: "A shepherd boy's journey across the desert." }, { title: 'The Midnight Library', detail: 'Between life and death there is a library.' }, { title: "Harry Potter and the Sorcerer's Stone", label: 'Harry Potter', detail: 'A boy finds out what he really is.' }, none],
+    right: "Harry Potter and the Sorcerer's Stone",
+    lesson: 'Two books have a boy, but only one has a wizard.',
+  },
+  {
+    question: 'Do you have a book about startups?',
+    cards: [habits, { title: 'Zero to One', detail: 'How to build a company that makes something new.' }, train, none],
+    right: 'Zero to One',
+    lesson: 'Only one book in the shop says "startups", and a rare word scores high.',
+  },
 ];
 
 // And these wrong.
@@ -60,6 +72,24 @@ const HARD = [
     cards: [habits, { title: 'The Midnight Library', detail: 'A novel about regret and second chances.' }, returns, none],
     right: 'Atomic Habits',
     lesson: 'You know smoking is a habit, but the word "smoking" isn\'t in the shop, so my bot gave up.',
+  },
+  {
+    question: 'Do you sell pizza?',
+    cards: [{ title: 'Do you sell e-books or only physical copies?', label: 'Do you sell e-books?', detail: 'Only paper books for now.' }, habits, visit, none],
+    right: null,
+    lesson: 'It saw "sell" and talked about e-books to someone who is hungry.',
+  },
+  {
+    question: 'Is the library quiet?',
+    cards: [visit, { title: 'The Midnight Library', detail: 'A novel about regret and second chances.' }, { title: 'The Silent Patient', detail: 'A woman shoots her husband, then never speaks again.' }, none],
+    right: null,
+    lesson: 'It saw "library" and tried to sell a novel. You knew they meant a real one.',
+  },
+  {
+    question: 'Can I visit Mars?',
+    cards: [{ title: 'Dune', detail: 'An epic set on the desert planet Arrakis.' }, visit, { title: 'Do you ship internationally?', detail: 'Not yet. We only ship within Egypt.' }, none],
+    right: null,
+    lesson: 'It saw "visit" and sent an astronaut to Downtown Cairo.',
   },
 ];
 

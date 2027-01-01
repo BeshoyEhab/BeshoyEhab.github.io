@@ -51,8 +51,8 @@ function step(way) {
 // let go and it finishes the move, or goes back if you barely moved. Turn back whenever you like.
 // Each slide holds for a moment when it lands, so one flick is one slide.
 const ENOUGH = 0.2; // let go after this much and it goes on by itself
-const HOLD = 250; // ms a slide holds once it lands
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const hold = () => (calm.matches ? 650 : 250); // ms a slide holds once it lands. With less motion it lands at once, so it holds for longer
 let drag = null; // the move being made: between slide low and low + 1, at is 0 to 1
 let landedAt = -1e4;
 let landSize = 0; // how fast you were scrolling when it landed
@@ -117,7 +117,7 @@ addEventListener('wheel', (e) => {
     const since = now - landedAt;
     // A trackpad keeps sending the end of a swipe after you let go. That isn't a new one.
     const again = pause || (mouse && size >= 40 && size >= landSize) || faster || (since > 600 && size > landSize * 0.6 && size >= 20);
-    if (now - movedAt < 500 || since < HOLD || !again) {
+    if (now - movedAt < 500 || since < hold() || !again) {
       if (since < 1500 || now - movedAt < 1500) { e.preventDefault(); return; }
     }
     const i = current();
@@ -214,6 +214,17 @@ addEventListener('focusin', (e) => {
   if (!wide.matches || !e.target.matches(':focus-visible')) return;
   const i = slides.findIndex((s) => s.contains(e.target));
   if (i >= 0 && i !== current()) go(i);
+});
+
+// Another setup can put the slides in another order. You stay on the one you were on.
+addEventListener('setup', ({ detail }) => {
+  const mine = slides[here];
+  slides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  here = slides.indexOf(mine);
+  measure();
+  if (wide.matches) go(here, false, 'instant');
+  else if (mine.contains(detail.button)) scrollBy({ top: detail.button.getBoundingClientRect().top - detail.top, behavior: 'instant' });
+  else mine.scrollIntoView({ behavior: 'instant', block: 'start' });
 });
 
 measure();

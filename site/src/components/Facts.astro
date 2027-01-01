@@ -1,0 +1,5 @@
+---
+// What stands where a game was, on the work setup. The same words as its "How it works" panel.
+const { title, facts } = Astro.props;
+---
+<div class="facts"><h2>{title}</h2><dl>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl></div>

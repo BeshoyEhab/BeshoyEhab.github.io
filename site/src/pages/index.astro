@@ -8,6 +8,10 @@ import title from '@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff
 import body from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import bold from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import BeatMySearch from '../components/BeatMySearch.jsx';
+import Setups from '../components/Setups.jsx';
+import Decor from '../components/Decor.jsx';
+import Icon from '../components/Icon.jsx';
+import Facts from '../components/Facts.astro';
 import DontPress from '../components/DontPress.jsx';
 import Teleport from '../components/Teleport.jsx';
 import OddBeat from '../components/OddBeat.jsx';
@@ -29,6 +33,7 @@ const gh = 'https://github.com/BeshoyEhab';
 const site = 'https://beshoyehab.github.io/';
 const about = "Bishoy Ehab builds chatbots that admit when they don't know, and tools for people who break their own computers.";
 const more = [
+  ['Sadaf', 'My own Linux desktop. I joined two open source ones and kept building. The name is Arabic for mother-of-pearl.', `${gh}/sadaf`, 'plain-tile'],
   ['TechNest chat', 'A chat widget for a demo electronics shop. It answers from the catalog, or says it doesn\'t know.', `${gh}/technest-rag-widget`, 'bookshop'],
   ['wifi-tracker', 'Shows which app is eating your data, and warns you before it runs out.', `${gh}/wifi-tracker`, 'quantum'],
   ['pro-mgr', 'Runs any project\'s tasks from any folder.', `${gh}/pro-mgr`, 'dotman'],
@@ -122,43 +127,49 @@ const HOW = [
         </div>
         <section class="stage" id="bookshop" aria-label="Bookshop bot">
           <BeatMySearch client:load />
+          <Facts {...HOW[0]} title="Bookshop bot" />
         </section>
       </div>
       </div>
 
       <section class="project" id="dotman">
         <DontPress client:idle />
+        <Facts {...HOW[1]} title="dot-man" />
         <div class="real">
           <p class="lead">dot-man is an undo button for Linux.</p>
-          <p>It saves how your desktop, terminal and editor are set up. Break something, and one command brings it back.</p>
-          <div class="row"><button class="btn" data-how="dotman">How it works</button><a class="btn" href={`${gh}/dot-man`} target="_blank">See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/" target="_blank">Get it on PyPI</a></div>
+          <p>It saves how your desktop, terminal and editor are set up. Break something, and one command brings it back. Every branch is a whole other setup. Try one on this website.</p>
+          <Setups client:idle />
+          <div class="row"><button class="btn" data-how="dotman"><Icon of="how" />How it works</button><a class="btn" href={`${gh}/dot-man`} target="_blank"><Icon of="code" />See the code</a><a class="btn" href="https://pypi.org/project/dotman-git/" target="_blank"><Icon of="box" />Get it on PyPI</a></div>
         </div>
       </section>
 
       <section class="project" id="quantum">
         <Teleport client:idle />
+        <Facts {...HOW[2]} title="Quantum-Emulator" />
         <div class="real">
           <p class="lead">Quantum-Emulator runs real quantum programs, written in plain Python.</p>
           <p>Teleporting is one of them. No quantum library, just NumPy.</p>
-          <div class="row"><button class="btn" data-how="quantum">How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`} target="_blank">See the code</a></div>
+          <div class="row"><button class="btn" data-how="quantum"><Icon of="how" />How it works</button><a class="btn" href={`${gh}/Quantum-Emulator`} target="_blank"><Icon of="code" />See the code</a></div>
         </div>
       </section>
 
       <section class="project" id="ecg">
         <OddBeat client:idle />
+        <Facts {...HOW[3]} title="ECG classifier" />
         <div class="real">
           <p class="lead">ECG classifier sorts heartbeats, and never gets tired.</p>
           <p>A team project in Python. I wrote the pipeline that cleans each heartbeat, measures it and classifies it. My teammates improved it and built the app window. This is a game, not medical advice.</p>
-          <div class="row"><button class="btn" data-how="ecg">How it works</button><a class="btn" href={`${gh}/ECG-Project`} target="_blank">See the code</a></div>
+          <div class="row"><button class="btn" data-how="ecg"><Icon of="how" />How it works</button><a class="btn" href={`${gh}/ECG-Project`} target="_blank"><Icon of="code" />See the code</a></div>
         </div>
       </section>
 
       <section class="project" id="fetch">
         <DrawMug client:idle />
+        <Facts {...HOW[4]} title="animated-fetch" />
         <div class="real">
           <p class="lead">animated-fetch puts a coffee mug, or anything you draw, in your terminal.</p>
           <p>The <a href={`${gh}/animated-fetch-gallery`} target="_blank">gallery</a> adds more mugs, Pac-Man and Asteroids.</p>
-          <div class="row"><button class="btn" data-how="fetch">How it works</button><a class="btn" href={`${gh}/animated-fetch`} target="_blank">See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/" target="_blank">Get it on PyPI</a></div>
+          <div class="row"><button class="btn" data-how="fetch"><Icon of="how" />How it works</button><a class="btn" href={`${gh}/animated-fetch`} target="_blank"><Icon of="code" />See the code</a><a class="btn" href="https://pypi.org/project/animated-fetch/" target="_blank"><Icon of="box" />Get it on PyPI</a></div>
         </div>
       </section>
 
@@ -166,6 +177,7 @@ const HOW = [
         <h2>More things I made</h2>
         <ul class="tiles">
           {more.map(([name, line, url, colour]) => <li><a class={`tile ${colour}`} href={url} target="_blank"><strong>{name}</strong><span>{line}</span></a></li>)}
+          <li class="any"><button class="tile dice" id="dice"><Icon of="dice" /><strong>Pick for me</strong></button></li>
         </ul>
       </section>
 
@@ -183,7 +195,7 @@ const HOW = [
         </div>
         <div>
           <h2>What I work with</h2>
-          <p>Mostly Python. For AI work I use LangGraph, FastAPI, MCP servers, and retrieval that combines BM25 with embeddings. I also write SQL, Bash, C++ and GDScript, and I run Arch Linux.</p>
+          <p>Mostly Python. For AI work I use LangGraph, FastAPI, MCP servers, and retrieval that combines BM25 with embeddings. I also write SQL, Bash, C++ and GDScript, and I run Arch Linux with <a href={`${gh}/sadaf`} target="_blank">Sadaf</a>, my own desktop.</p>
           <h2>Where I study</h2>
           <p>Computer science at Ain Shams University, finishing in 2027. I also joined the 48-hour NASA Space Apps hackathon in 2024 and 2025.</p>
         </div>
@@ -209,6 +221,7 @@ const HOW = [
     <nav class="dock" aria-label="Projects">
       {projects.map(([id, name, line]) => <a href={`#${id}`} class={id}><strong>{name}</strong><span>{line}</span></a>)}
     </nav>
+    <Decor client:idle />
     <Quick cv="/Bishoy%20Ehab%20-%20CV.pdf" email="beshoyehabhhmm@gmail.com" />
     {HOW.map((h) => <How {...h} />)}
     <dialog class="how bookshop test" id="how-test" aria-labelledby="how-test-title">
@@ -227,7 +240,7 @@ const HOW = [
       </dl>
       <form method="dialog"><button class="btn">Close</button></form>
     </dialog>
-    <script>import '../lib/deck.js'; import '../lib/how.js';</script>
+    <script>import '../lib/deck.js'; import '../lib/how.js'; import '../lib/hand.js'; import '../lib/dice.js';</script>
     <script is:inline async src="https://bestportfolio.in/badge.js" data-portfolio="bishoy-ehab"></script>
   </body>
 </html>

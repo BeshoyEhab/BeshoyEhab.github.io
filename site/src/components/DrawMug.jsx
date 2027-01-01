@@ -4,6 +4,7 @@ import { finished } from '../lib/played.js';
 import { COLOURS, COLS, ROWS, keep, makeGif, squareAt } from '../lib/mugs.js';
 import Barista from './Barista.jsx';
 import Copy from './Copy.jsx';
+import Icon from './Icon.jsx';
 import Mug from './Mug.jsx';
 
 const EMPTY = new Uint8Array(COLS * ROWS);
@@ -45,13 +46,17 @@ export default function DrawMug() {
   const timer = useRef(0);
   const touched = useRef(false);
   const idea = useRef(0);
+  const [twin, setTwin] = useState(false); // paints both sides at once, so anything looks planned
+  const [stroke, setStroke] = useState(null); // the last colour you painted with, for the cat behind the mug
+  const ideas = useRef(IDEAS); // in another order every visit
+  useEffect(() => { ideas.current = [...IDEAS].sort(() => Math.random() - 0.5); }, []);
 
   const show = (next) => { live.current = next; setArt(next); };
   const blank = !art.some(Boolean);
 
   // Draws the first idea by itself, square by square, until someone touches anything.
   useArrive(root, () => {
-    const whole = picture(IDEAS[0]);
+    const whole = picture(ideas.current[0]);
     const squares = [...whole.keys()].filter((i) => whole[i]);
     let n = 0;
     const next = () => {
@@ -65,7 +70,7 @@ export default function DrawMug() {
     if (!touched.current) next();
   });
   useEffect(() => {
-    if (calm()) show(picture(IDEAS[0])); // no drawing by itself, just the finished example
+    if (calm()) show(picture(ideas.current[0])); // no drawing by itself, just the finished example
     return () => clearTimeout(timer.current);
   }, []);
 
@@ -87,7 +92,9 @@ export default function DrawMug() {
     for (let n = 0; n <= steps; n++) {
       const x = Math.round(from.x + ((to.x - from.x) * n) / steps);
       const y = Math.round(from.y + ((to.y - from.y) * n) / steps);
-      if (x >= 0 && y >= 0 && x < COLS && y < ROWS) next[y * COLS + x] = colour;
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+      next[y * COLS + x] = colour;
+      if (twin) next[y * COLS + COLS - 1 - x] = colour;
     }
     last.current = to;
     change(next);
@@ -105,7 +112,7 @@ export default function DrawMug() {
     const points = e.nativeEvent.getCoalescedEvents?.() || [];
     (points.length ? points : [e]).forEach((p) => line(squareAt(el, p.clientX, p.clientY)));
   }
-  function up() { if (last.current) { last.current = null; done(); } }
+  function up() { if (last.current) { last.current = null; setStroke({ colour }); done(); } }
   const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   function key(e) {
     const middle = Math.floor(ROWS / 2) * COLS + Math.floor(COLS / 2);
@@ -120,6 +127,7 @@ export default function DrawMug() {
       line({ x: at % COLS, y: Math.floor(at / COLS) });
       last.current = null;
       setCursor(at);
+      setStroke({ colour });
       done();
     } else return;
     e.preventDefault();
@@ -131,7 +139,7 @@ export default function DrawMug() {
     clearTimeout(timer.current);
     idea.current = (idea.current + 1) % IDEAS.length;
     setHelped(true);
-    change(picture(IDEAS[idea.current]));
+    change(picture(ideas.current[idea.current]));
     done();
   }
   function clear() { start(); show(EMPTY); setMine(false); setHelped(false); setSay(''); keep(null); }
@@ -162,7 +170,7 @@ export default function DrawMug() {
         <div className="mugs">
           <div className="cup"><Mug art={art} cursor={cursor} className="easel" tabIndex={0} role="application" aria-label="A steaming mug you can draw on. Move with the arrow keys and press space to paint."
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => setCursor(-1)} />
-            <Barista /></div>
+            <Barista stroke={stroke} /></div>
           <code>{mine ? 'animated-fetch --art my-mug.gif' : 'animated-fetch --art mug -o logo=none'}</code>
         </div>
       </div>
@@ -171,11 +179,12 @@ export default function DrawMug() {
         <p role="status">{text}</p>
         <div className="paints" role="group" aria-label="Colours">
           {COLOURS.map(([name, hex], i) => <button key={name} className={`paint ${i ? '' : 'eraser'}`} style={{ background: hex }} aria-pressed={colour === i} aria-label={name} title={name} onClick={() => setColour(i)} />)}
+          <button className="paint twin" aria-pressed={twin} aria-label="Paint both sides at once" title="Paint both sides at once" onClick={() => setTwin(!twin)}><Icon of="mirror" /></button>
         </div>
         <div className="row">
-          <button className="btn main" aria-disabled={busy !== null || blank} onClick={download}>{busy === null ? 'Download the GIF' : `Making it, ${busy}%`}</button>
-          {say === 'saved' ? <Copy text={INSTALL} label="Copy the command" /> : <button className="btn" onClick={surprise}>{helped ? 'Another one' : "I can't draw"}</button>}
-          <button className="btn" aria-disabled={blank} onClick={clear}>Clear</button>
+          <button className="btn main" aria-disabled={busy !== null || blank} onClick={download}><Icon of="save" />{busy === null ? 'Download the GIF' : `Making it, ${busy}%`}</button>
+          {say === 'saved' ? <Copy text={INSTALL} label="Copy the command" /> : <button className="btn" onClick={surprise}><Icon of="dice" />{helped ? 'Another one' : "I can't draw"}</button>}
+          <button className="btn" aria-disabled={blank} onClick={clear}><Icon of="clear" />Clear</button>
         </div>
       </div>
     </div>

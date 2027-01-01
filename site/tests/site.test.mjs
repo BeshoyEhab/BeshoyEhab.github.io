@@ -25,19 +25,57 @@ const CATS = [
   ['bookshop', '.cards', '.lurker', 'glasses'], ['dotman', '.mount', '.tailtip', 'hat'], ['quantum', '.moon', '.glint', 'helmet'],
   ['ecg', '#ecg .screen', '.paw', 'mirror'], ['fetch', '.cup', 'button.lurker', 'cap'],
 ];
-// It gets away twice, and the third time you have it.
-async function catchCat([slide, area, tip]) {
+// Every cat has its own puzzle. These solve them the way a visitor would.
+const SOLVE = {
+  async bookshop() {
+    await page.run(() => { for (const c of 'cat') [...document.querySelectorAll('#bookshop .letter')].find((l) => l.textContent.toLowerCase() === c).click(); });
+  },
+  async dotman() {
+    for (let i = 0; i < 5; i++) { await page.run(() => document.querySelector('.boom').click()); await wait(60); }
+    await page.until('everything is fixed by hand', () => { const all = [...document.querySelectorAll('.bug[aria-pressed=true]')]; all.at(-1)?.click(); return !all.length; });
+  },
+  async quantum() {
+    for (let round = 0; round < 3; round++) {
+      await page.until('the eyes are back', () => document.querySelector('.den.dark.ears .glint'));
+      await page.run(() => { const n = Number(getComputedStyle(document.querySelector('.glint svg')).animationName.split('-')[1]); for (let i = 0; i < n; i++) document.querySelector('#quantum .moon').click(); });
+      await wait(1000);
+    }
+  },
+  async ecg() {
+    // Watches the paw, and learns its song: four beats, then a long rest.
+    const song = await page.run(() => new Promise((done) => {
+      const paw = document.querySelector('.paw');
+      let beats = []; let since = 0; let rest = performance.now();
+      const seen = new MutationObserver(() => {
+        const now = performance.now();
+        const dip = paw.classList.contains('dip');
+        if (dip && !since) { if (now - rest > 1300) { if (beats.length === 4) { seen.disconnect(); done(beats); return; } beats = []; } since = now; } else if (!dip && since) { beats.push(now - since > 450); since = 0; rest = now; }
+      });
+      seen.observe(paw, { attributes: true });
+    }));
+    for (const long of [...song.map((l) => !l), ...song]) { // all wrong first, then right again straight away
+      await page.run(() => document.querySelector('.paw').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await wait(long ? 550 : 60);
+      await page.run(() => document.querySelector('.paw').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
+      await wait(120);
+    }
+  },
+  async fetch() {
+    await page.run(() => document.querySelector('.cup button.lurker').click());
+    const wish = await page.until('its order', () => { const w = document.querySelector('.wish'); return w && w.getAttribute('aria-label').split(', '); });
+    for (const colour of wish) {
+      await page.run((c) => { document.querySelector(`.paint[aria-label="${c}"]`).click(); document.querySelector('.easel').scrollIntoView({ block: 'nearest', behavior: 'instant' }); }, colour);
+      const [x, y] = await page.run(() => { const r = document.querySelector('.easel').getBoundingClientRect(); return [r.left + r.width * 0.4, r.top + r.height * 0.7]; });
+      for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await wait(150);
+    }
+  },
+};
+async function catchCat([slide, area]) {
   if (slide !== 'bookshop') await page.slide(slide);
-  for (const says of ['Too slow.', 'Nope.', '']) {
-    await page.until(`the ${slide} cat shows itself`, (a, t) => {
-      const cat = document.querySelector(`${a} ${t}`);
-      if (!cat || !/\b(ears|peek)\b/.test(cat.parentElement.className)) return false;
-      cat.click();
-      return true;
-    }, [area, tip]);
-    if (says) await page.until(`it says "${says}"`, (a, s) => document.querySelector(`${a} .squeak`)?.textContent === s, [area, says], 1500);
-    else await page.until('it comes out', (a) => document.querySelector(`${a} .out`), [area], 1500);
-  }
+  await page.until(`the ${slide} cat hides`, (a) => document.querySelector(`${a} .ears`), [area]);
+  await SOLVE[slide]();
+  await page.until(`the ${slide} cat comes out`, (a) => document.querySelector(`${a} .out`), [area], 3000);
 }
 
 test('nothing is wider than the screen, and every slide fits', async () => {
@@ -58,6 +96,10 @@ test('one notch of the wheel is one slide, and so is a quick spin', { skip }, as
   await page.wheel(120, 4);
   assert.equal(await slideNow(), 'dotman');
   await page.wheel(-120, 4);
+  assert.equal(await slideNow(), 'first');
+  await page.wheel(120, 4, undefined, 100); // a slower spin
+  assert.equal(await slideNow(), 'dotman');
+  await page.wheel(-120, 4, undefined, 100);
   assert.equal(await slideNow(), 'first');
 });
 
@@ -136,13 +178,136 @@ test('the red button breaks the site, and one press fixes it', async () => {
   await page.slide('dotman');
   for (let i = 0; i < 5; i++) { await page.run(() => document.querySelector('.boom').click()); await wait(300); }
   assert.ok(await page.run(() => document.documentElement.dataset.wreck));
+  await wait(600); // the newest bug pops in big
   const cut = await page.run(() => [...document.querySelectorAll('.history button')].filter((b) => { const r = b.getBoundingClientRect(); const row = b.closest('ol')?.getBoundingClientRect(); return r.left < (row?.left ?? 0) - 1 || r.right > (row?.right ?? innerWidth) + 1 || r.bottom > innerHeight; }).map((b) => b.textContent));
   await page.picture('saves');
   assert.deepEqual(cut, [], 'these saves are cut off');
   await wait(1500);
   await page.press('.history', 'Fix everything');
   await page.until('the site is whole again', () => !document.documentElement.dataset.wreck && document.querySelector('.dont .command'));
-  await page.until('the bar closes by itself', () => !document.querySelector('.history'));
+  await page.until('the bar closes by itself, and leaves a notch', () => !document.querySelector('.history') && document.querySelector('.notch'));
+});
+
+test('bugs on one branch depend on each other, and branches do not', async () => {
+  await page.slide('dotman');
+  await page.run(() => document.querySelector('.boom').click());
+  await page.press('.history', 'Fix everything');
+  await page.until('the notch', () => document.querySelector('.notch'));
+  await page.run(() => document.querySelector('.notch').click());
+  const wreck = () => page.run(() => (document.documentElement.dataset.wreck || '').split(' ').filter(Boolean).sort());
+  const bug = (name) => page.run((n) => document.querySelector(`.bug[aria-label="${n}"]`).click(), name);
+  await page.until('the drawer', () => document.querySelectorAll('.drawer .bug').length === 27);
+  const off = await page.run(() => [...document.querySelectorAll('.drawer button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).map((b) => b.title));
+  assert.deepEqual(off, [], 'off the screen');
+  await page.picture('drawer');
+  await bug('Wide mug'); // brings the one before it
+  assert.deepEqual(await wreck(), ['mug', 'stretch']);
+  await bug('New paint');
+  assert.deepEqual(await page.run(() => document.documentElement.dataset.wreck.split(' ').length), 3);
+  await bug('Upside down mug'); // takes the one after it, and leaves the paint alone
+  assert.deepEqual(await wreck(), ['paint']);
+  await bug('Flat Earth');
+  assert.deepEqual(await wreck(), ['flat', 'paint', 'spin', 'swap']);
+  await page.run(() => document.querySelector('.lane.quantum .place').click()); // where it lives fixes the whole branch
+  assert.deepEqual(await wreck(), ['paint']);
+  await page.key('Escape');
+  await page.until('all fixed', () => !document.documentElement.dataset.wreck && !document.querySelector('.history'));
+});
+
+test('the cats on the Moon and under the heartbeats stay hidden while you solve them', async () => {
+  await page.slide('quantum');
+  await page.until('the eyes', () => document.querySelector('.den.dark.ears .glint'));
+  const moon = () => page.run(() => ({ hidden: !!document.querySelector('.den.dark.ears'), dots: document.querySelectorAll('.knocks i').length }));
+  for (let n = 1; n <= 5; n++) { await page.run(() => document.querySelector('#quantum .moon').click()); await wait(80); assert.deepEqual(await moon(), { hidden: true, dots: n }); }
+  await page.picture('knocks');
+  await page.until('five is never right', () => document.querySelector('.knocks.no'));
+  assert.equal((await moon()).hidden, true);
+  await page.until('the dots go away', () => !document.querySelector('.knocks'));
+  await page.slide('ecg');
+  await page.until('the paw', () => document.querySelector('.under.ears .paw'));
+  for (let n = 1; n <= 4; n++) {
+    for (const type of ['pointerdown', 'pointerup']) await page.run((t) => document.querySelector('.paw').dispatchEvent(new PointerEvent(t, { bubbles: true })), type);
+    await wait(120);
+    assert.deepEqual(await page.run(() => ({ hidden: !!document.querySelector('.under.ears'), marks: document.querySelectorAll('.beats i:not(.its)').length })), { hidden: true, marks: n });
+  }
+  assert.ok(await page.run(() => { const r = document.querySelector('.beats i').getBoundingClientRect(); const b = document.querySelector('.under .squeak').getBoundingClientRect(); return r.top >= b.top && r.bottom <= b.bottom; }), 'your marks are not in the bubble');
+  await page.picture('paw');
+});
+
+test('fixing one bug leaves the other bugs alone', async () => {
+  await page.slide('dotman');
+  for (let i = 0; i < 6; i++) { await page.run(() => document.querySelector('.boom').click()); await wait(60); }
+  await wait(700);
+  const popped = await page.run(async () => {
+    const seen = [];
+    document.addEventListener('animationstart', (e) => { if (e.animationName === 'fresh') seen.push(e.target.title); });
+    const on = document.documentElement.dataset.wreck.split(' ');
+    const last = document.querySelector('.bug.fresh') || [...document.querySelectorAll('.bug[aria-pressed=true]')].at(-1);
+    last.click();
+    await new Promise((r) => setTimeout(r, 300));
+    const left = document.documentElement.dataset.wreck.split(' ');
+    return { seen, classes: document.querySelectorAll('.bug.fresh').length, kept: left.every((b) => on.includes(b)), fewer: left.length < on.length };
+  });
+  assert.deepEqual(popped, { seen: [], classes: 0, kept: true, fewer: true });
+  await page.press('.history', 'Fix everything');
+  await page.until('everything is fixed', () => !document.documentElement.dataset.wreck && !document.querySelector('.history'));
+});
+
+test('a broken page never gets wider than the screen', async () => {
+  const width = await page.run(() => innerWidth);
+  await page.slide('dotman');
+  await page.run(() => { window.widest = 0; const look = () => { window.widest = Math.max(window.widest, innerWidth); requestAnimationFrame(look); }; look(); });
+  for (let round = 0; round < 3; round++) {
+    await page.until('everything is broken', () => { const b = document.querySelector('.boom'); b.click(); return b.textContent === 'Ouch'; });
+    await wait(1800);
+    const on = await page.run(() => { const b = document.querySelector('.boom'); if (innerWidth < 1000) b.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.boom, .history') ? '' : 'something'; });
+    assert.equal(on, '', 'something lies on the red button');
+    await page.press('.history', 'Fix everything');
+    await page.until('fixed', () => !document.documentElement.dataset.wreck && !document.querySelector('.history'));
+  }
+  await page.run(() => document.querySelector('.notch').click());
+  await page.until('the drawer', () => document.querySelector('.drawer'));
+  for (const bug of ['More cats', 'Giant cat', 'Wide words', 'Jelly buttons', 'Gravity', 'Squeezed heartbeats', 'Iced coffee', 'Experience in reverse']) { await page.run((n) => document.querySelector(`.bug[aria-label="${n}"]`).click(), bug); await wait(300); }
+  await page.key('Escape');
+  await wait(3600);
+  assert.equal(await page.run(() => window.widest), width);
+});
+
+test('the button breaks something else every time', async () => {
+  const rounds = new Set();
+  for (let i = 0; i < 4; i++) {
+    await page.go(`${site.url}/`);
+    await page.slide('dotman');
+    await page.until('everything is broken', () => { const b = document.querySelector('.boom'); b.click(); return b.textContent === 'Ouch'; });
+    const order = await page.run(() => document.documentElement.dataset.wreck);
+    assert.match(order, / flip$/, 'upside down comes last');
+    assert.match(order, /gravity/);
+    rounds.add(order);
+  }
+  assert.ok(rounds.size > 1, 'four times the same');
+});
+
+test('every setup fits, and main comes back as it was', async () => {
+  const order = () => page.run(() => [...document.querySelectorAll('main > *')].map((s) => s.id || s.className));
+  const before = await order();
+  for (const name of ['work', 'home', 'gaming', 'study', 'server', 'main']) {
+    await page.slide('dotman');
+    await page.run((n) => document.querySelector(`#dotman .window.${n}`).click(), name);
+    await page.until(name, (n) => (document.documentElement.dataset.setup || 'main') === n && !document.documentElement.classList.contains('switching'), [name]);
+    await wait(300);
+    assert.ok(await page.run(() => { const r = document.querySelector('#dotman').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), `${name} lost the slide you were on`);
+    const { over, tall } = await page.run(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, tall: [...document.querySelectorAll('.project, .about, .contact')].filter((s) => s.offsetHeight > innerHeight).map((s) => `${s.id || s.className} ${s.offsetHeight}`) }));
+    assert.ok(over <= 0, `${name} is ${over}px too wide`);
+    if (!phone) assert.deepEqual(tall, [], name);
+    for (const id of process.env.SHOTS ? ['dotman', 'first', 'quantum', 'ecg', 'fetch'] : []) { if (id === 'first') await page.run(() => scrollTo({ top: 0, behavior: 'instant' })); else await page.slide(id); await wait(400); await page.picture(`${name}-${id}`); }
+    if (name === 'work') { assert.equal((await order())[1], 'about'); if (!phone) assert.ok(await page.run(() => !document.querySelector('#quantum .which').offsetParent)); }
+  }
+  assert.deepEqual(await order(), before);
+});
+
+test('the die picks a project', async () => {
+  await page.run(() => document.getElementById('dice').click());
+  await page.until('one project', () => document.activeElement?.matches('.tile.picked'));
 });
 
 test('the cat is only safe on the Moon if you follow the notes', async () => {
@@ -154,9 +319,17 @@ test('the cat is only safe on the Moon if you follow the notes', async () => {
   await page.press('#quantum', 'Try again');
   await send();
   await page.press('#quantum', 'Get the notes');
+  await page.until('two big notes', () => document.querySelectorAll('.sticky').length === 2);
+  await wait(700);
+  const notes = await page.run(() => ({ said: [...document.querySelectorAll('.sticky strong')].map((n) => n.textContent), done: document.querySelectorAll('.sticky .ticked').length, small: Math.min(...[...document.querySelectorAll('.sticky')].map((n) => n.offsetHeight)), tall: document.getElementById('quantum').offsetHeight - innerHeight }));
+  assert.deepEqual(notes.said, ['Turn it over', 'Mirror it']);
+  assert.equal(notes.done, 0);
+  assert.ok(notes.small >= 110, `a note is only ${notes.small}px tall`);
+  if (!phone) assert.ok(notes.tall <= 0, `with the notes the slide is ${notes.tall}px too tall`);
   for (const word of ['Turn it over', 'Mirror it']) {
     await page.until(word, (w) => { const b = [...document.querySelectorAll('#quantum button')].find((x) => x.textContent === w); b?.click(); return b; }, [word]);
   }
+  await page.until('both notes are done', () => document.querySelectorAll('.sticky .ticked').length === 2);
   await page.press('#quantum', 'Open the box');
   await page.until('a safe cat', () => document.querySelector('.moon strong').textContent === 'My cat');
 });
@@ -176,6 +349,9 @@ test('the mug keeps your drawing, and gives it to you as a GIF', async () => {
   assert.equal(gif.name, 'my-mug.gif');
   assert.equal(gif.type, 'image/gif');
   assert.ok(gif.size > 20000, `only ${gif.size} bytes`);
+  // The steam on the page is white and lets the background through.
+  const steam = await page.run(() => { const c = document.querySelector('.easel'); const d = c.getContext('2d').getImageData(0, 0, c.width, 60).data; const seen = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) seen.push([d[i], d[i + 3]]); return { n: seen.length, dark: seen.filter(([v]) => v < 240).length, solid: seen.filter(([, a]) => a > 240).length }; });
+  assert.ok(steam.n > 50 && !steam.dark && !steam.solid, JSON.stringify(steam));
   await page.end();
   assert.ok(await page.run(() => !!document.querySelector('.gift')));
 });
@@ -211,6 +387,53 @@ test('all five cats can be caught, and then they pose for a photo', async () => 
     const data = await page.run(() => new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(window.saved[0].blob); }));
     writeFileSync(`${process.env.SHOTS}/${SIZE}-photo.png`, Buffer.from(data.split(',')[1], 'base64'));
   }
+});
+
+test('the costumes start empty, and every one gives its own clue', async () => {
+  await page.end();
+  assert.equal(await page.run(() => [...document.querySelectorAll('.costume')].map((b) => b.textContent).join('')), '?????');
+  const clues = await page.run(async () => { const all = []; for (const b of document.querySelectorAll('.costume')) { b.click(); await new Promise((r) => setTimeout(r, 60)); all.push(document.querySelector('.bigcat .bubble').textContent); } return all; });
+  assert.equal(new Set(clues).size, 5, clues.join(' / '));
+  const { tall, cut } = await page.run(() => ({ tall: document.querySelector('.contact').offsetHeight - innerHeight, cut: [...document.querySelectorAll('.costume')].some((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }) }));
+  assert.ok(!cut, 'a costume is off the screen');
+  if (!phone) assert.ok(tall <= 0, `the last slide is ${tall}px too tall`);
+  await page.picture('costumes');
+});
+
+test('a hidden cat gives two hints, then the answer, and is silent in between and after', async () => {
+  await page.until('the cat hides', () => document.querySelector('.cards .ears'));
+  const said = await page.run(async () => {
+    const all = [];
+    for (let i = 0; i < 16; i++) { document.querySelector('.cards .lurker').click(); await new Promise((r) => setTimeout(r, 40)); all.push(document.querySelector('.cards .squeak').textContent); }
+    return all;
+  });
+  assert.deepEqual(said.map((t, i) => (t ? i + 1 : 0)).filter(Boolean), [1, 5, 11], said.join(' / '));
+  assert.match(said[10], /C, A, T/);
+});
+
+test('pressing the dead button 100 times gets you nothing', async () => {
+  await page.slide('dotman');
+  const press = (n) => page.run((times) => { for (let i = 0; i < times; i++) document.querySelector('.boom').click(); }, n);
+  for (let i = 0; i < 20 && (await page.text('.boom')) !== 'Ouch'; i++) { await press(1); await wait(80); }
+  assert.equal(await page.text('.boom'), 'Ouch');
+  for (let i = 0; i < 99; i++) { await press(1); await wait(15); }
+  assert.equal(await page.text('#dotman .play h2'), '99.');
+  await press(1);
+  await page.until('it wonders why', () => /^100 presses/.test(document.querySelector('#dotman .play h2').textContent));
+  await page.run(() => document.querySelector('.history .btn.main').click());
+  await page.until('everything is fixed', () => !document.documentElement.dataset.wreck);
+});
+
+test('holding the big cat for a minute gets you nothing either', async () => {
+  await page.end();
+  await page.run(() => { const real = performance.now.bind(performance); window.skip = 0; performance.now = () => real() + window.skip; document.querySelector('.pet').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  const says = (text) => page.until(text, (t) => document.querySelector('.bigcat .bubble').textContent.includes(t), [text]);
+  for (const [at, text] of [[4, 'Purr.'], [31, 'let go'], [61, 'One whole minute']]) { await page.run((s) => { window.skip = s * 1000; }, at); await says(text); }
+  await page.picture('minute');
+  await page.run(() => { const pet = document.querySelector('.pet'); pet.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); pet.click(); });
+  await says('held me for a whole minute');
+  await page.run(() => document.querySelector('.pet').click()); // a short press is a poke again
+  await page.until('it says something else', () => !document.querySelector('.bigcat .bubble').textContent.includes('minute'));
 });
 
 test('the big cat gets angry when you poke it too much', async () => {

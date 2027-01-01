@@ -32,6 +32,10 @@ export function drawFrame(pen, { image, w, h }, k, paint) {
   pen.drawImage(image, (k % 8) * w, Math.floor(k / 8) * h, w, h, 0, 0, w, h);
   if (paint) pen.drawImage(paint, 0, 0);
 }
+// The steam is white and see-through, in four strengths. A GIF has no see-through colours, and a terminal
+// drops faint ones, so there the same four are solid and light.
+const STEAM = [[71, [150, 156, 164]], [128, [180, 186, 193]], [184, [210, 214, 220]], [235, [238, 240, 243]]];
+const SOLID = 245; // anything fainter than this is steam
 const rgbOf = (c) => [1, 3, 5].map((n) => parseInt(COLOURS[c][1].slice(n, n + 2), 16));
 const shaded = (rgb, shade) => rgb.map((v) => Math.min(255, Math.round((v * shade) / 208)));
 
@@ -79,12 +83,12 @@ export async function makeGif(art, progress) {
   const [, pen] = board(w, h);
   // Every colour that can be on this mug. What is read back snaps to the nearest one.
   const used = [...new Set(art)].filter(Boolean);
-  const palette = [[18, 16, 14], ...MUG.colours, ...used.flatMap((c) => [...new Set(MUG.shades)].map((d) => shaded(rgbOf(c), d)))]; // colour 0 is the empty part
+  const palette = [[18, 16, 14], ...STEAM.map(([, rgb]) => rgb), ...MUG.colours, ...used.flatMap((c) => [...new Set(MUG.shades)].map((d) => shaded(rgbOf(c), d)))]; // colour 0 is the empty part
   const known = new Map();
   const nearest = (r, g, b) => {
-    let best = 1;
+    let best = STEAM.length + 1; // the mug never borrows a colour from the steam
     let least = Infinity;
-    for (let n = 1; n < palette.length; n++) {
+    for (let n = best; n < palette.length; n++) {
       const far = (palette[n][0] - r) ** 2 + (palette[n][1] - g) ** 2 + (palette[n][2] - b) ** 2;
       if (far < least) { least = far; best = n; }
     }
@@ -97,7 +101,12 @@ export async function makeGif(art, progress) {
     const frame = new Uint8Array(w * h);
     for (let i = 0; i < frame.length; i++) {
       const p = i * 4;
-      if (data[p + 3] < 128) continue;
+      const alpha = data[p + 3];
+      if (alpha < STEAM[0][0] / 2) continue;
+      if (alpha < SOLID) { // its colour can't be trusted once it is see-through, its strength can
+        frame[i] = 1 + STEAM.reduce((best, [a], n) => (Math.abs(a - alpha) < Math.abs(STEAM[best][0] - alpha) ? n : best), 0);
+        continue;
+      }
       const colour = (data[p] << 16) | (data[p + 1] << 8) | data[p + 2];
       if (!known.has(colour)) known.set(colour, nearest(data[p], data[p + 1], data[p + 2]));
       frame[i] = known.get(colour);

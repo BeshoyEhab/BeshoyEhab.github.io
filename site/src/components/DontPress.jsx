@@ -2,114 +2,220 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
-import { WAYS, wreck } from '../lib/wreck.js';
+import { useSetup } from '../lib/setup.js';
+import { BRANCHES, branchOf, flick, newRound, wreck } from '../lib/wreck.js';
+import Icon from './Icon.jsx';
+import { Windows } from './Setups.jsx';
 import Tail from './Tail.jsx';
 
-// What each press does: the name of its save, and what I say about it.
-const PRESSES = [
-  { title: "Don't press this button.", text: 'I mean it. It breaks this website, the real one.' },
-  { save: 'one cat', title: 'I said no.', text: 'Now there is a cat. Leave the button alone.' },
-  { save: 'new font', title: 'Not the font!', text: 'I picked that font for days. Please stop.' },
-  { save: 'new paint', title: 'My colours!', text: 'You can still walk away. Look at the other pages first.' },
-  { save: 'upside down', title: 'Which way is up?', text: 'One more press and nothing holds it together.' },
-  { save: 'gravity', title: 'Well, it broke.', text: 'But every press was saved. Pick a save in the bar.' },
-];
-const END = WAYS.length;
+// What each bug is called, and what I say when it happens.
+const BUGS = {
+  tilt: ['Crooked', 'Who leaned on it?', 'Everything was straight a second ago.'],
+  flip: ['Upside down', 'Well, now it broke.', 'But every press was saved. Pick what to fix.'],
+  gravity: ['Gravity', 'Everything fell down.', 'I knew I forgot some screws.'],
+  font: ['New font', 'Not the font!', 'I picked that font for days. Please stop.'],
+  huge: ['Huge words', 'WHY SO LOUD?', 'That only works because you broke the font first.'],
+  paint: ['New paint', 'My colours!', 'I had a whole system for those.'],
+  wide: ['Wide words', 'I n e e d s p a c e .', 'So do my words, apparently.'],
+  gray: ['No colours', 'Now it is 1950.', 'Somebody bring back the colours. Any colours.'],
+  jelly: ['Jelly buttons', 'Why do they wobble?', 'Buttons are supposed to stand still.'],
+  blank: ['Blank buttons', 'What does this one do?', 'Press it and find out. I have no idea.'],
+  giant: ['Giant cat', 'Who fed it?', 'It was a normal cat five minutes ago.'],
+  tiny: ['Tiny cards', 'I need glasses.', 'The books are still there. Somewhere.'],
+  flat: ['Flat Earth', 'Not this again.', 'Please do not show this to anybody online.'],
+  squeeze: ['Squeezed heartbeats', 'Too much coffee.', 'Nobody has a heart that fast.'],
+  ice: ['Iced coffee', 'Now it is cold.', 'I only left it alone for a minute.'],
+  reverse: ['Experience in reverse', 'My first job is my last?', 'You can read this one in a mirror.'],
+  cat: ['A cat', 'Now there is a cat.', 'Leave the button alone.'],
+  crowd: ['More cats', 'It called its friends.', 'You opened the door, not me.'],
+  cards: ['Messy cards', 'My bookshop!', 'Somebody has to tidy those cards. Not you.'],
+  bubble: ['Mirrored customer', 'My customers!', 'They talk backwards now.'],
+  spin: ['Spinning planets', 'My planets!', 'I get dizzy just thinking about it.'],
+  swap: ['Swapped planets', 'Where is Earth?', 'You moved it. To the other side.'],
+  ink: ['Wrong ink', 'My heartbeats!', 'No doctor wants that colour.'],
+  upside: ['Flipped heartbeats', 'Call a doctor.', 'Those hearts beat downwards now.'],
+  mug: ['Upside down mug', 'My coffee!', 'The mug is upside down. Go and look.'],
+  stretch: ['Wide mug', 'That is a bathtub.', 'It was upside down already, and now this.'],
+  secret: ['Hidden experience', 'My career!', 'You blacked out every job I had.'],
+};
+const START = ["Don't press this button.", 'I mean it. It breaks this website, the real one.'];
+// The button does nothing once everything is broken. Some people keep pressing it.
+const WHY = { 10: ['It is already broken.', 'All of it. Look around.'], 50: ['50 presses.', 'Nothing is going to happen.'], 99: ['99.', 'Go on, then.'], 100: ['100 presses. Like, why?', 'I told you nothing would happen.'] };
+const FIXED = ['Good as new.', 'That is dot-man. On Linux, going back is one command:'];
+
+// A branch of bugs: where it is, then its bugs in the order they build on each other.
+// Pressing where it is fixes the whole branch. With nothing to fix there, it takes you to its slide.
+function Lane({ id, name, slide, bugs, on, onPick, onBranch, fresh }) {
+  const hurt = bugs.some((b) => on.includes(b));
+  const does = hurt ? `${name}. Fix all of it.` : slide ? `${name}. Go and look.` : name;
+  return (
+    <li className={`lane ${id === 'paint' ? 'colours' : id}`}>
+      <button className={`place ${hurt ? 'hurt' : ''}`} aria-disabled={!hurt && !slide} onClick={() => onBranch(id)} aria-label={does} title={does}><Icon of={id} />{hurt && <i><Icon of="fix" /></i>}</button>
+      {bugs.map((bug) => <button key={bug} className={`bug ${fresh === bug ? 'fresh' : ''}`} aria-pressed={on.includes(bug)} aria-label={BUGS[bug][0]} title={BUGS[bug][0]} onClick={() => onPick(bug)}><Icon of={bug} /></button>)}
+    </li>
+  );
+}
 
 export default function DontPress() {
-  const [saved, setSaved] = useState(0); // how many presses have a save
-  const [at, setAt] = useState(0); // which save the page shows right now
-  const [chosen, setChosen] = useState(null); // the save someone asked to go back to
+  const [on, setOn] = useState([]); // the bugs on the page right now
+  const [round, setRound] = useState(null); // what the button breaks this time, in order
+  const [seen, setSeen] = useState([]); // the ones it broke so far, also if you fixed them again
+  const [drawer, setDrawer] = useState(false); // is the list of every bug open?
+  const [kept, setKept] = useState(false); // the notch stays once you fixed everything
+  const [says, setSays] = useState(START);
+  const [fixing, setFixing] = useState(false);
   const [nudge, setNudge] = useState(false);
-  const place = useRef(0);
-  const pressed = useRef(false); // ever, for the cat behind the button
+  const [crowd, setCrowd] = useState([]);
+  const [fresh, setFresh] = useState(''); // the bug that was just added, never one that was there already
+  const now = useRef([]);
+  const most = useRef(0); // the most bugs there were at once, for the cat behind the button
+  const [repair, setRepair] = useState(''); // how the page got fixed: by hand, or with the big button
   const timer = useRef(0);
   const root = useRef(null);
-  const bars = useRef(null); // the row of saves
   const boom = useRef(null);
-  const show = (n) => { place.current = n; setAt(n); wreck(WAYS.slice(0, n), calm()); };
+  const notch = useRef(null);
+  const setup = useSetup();
 
+  const show = (next) => {
+    if (next.includes('crowd') && !now.current.includes('crowd')) setCrowd(Array.from({ length: 4 }, (_, i) => ({ left: i * 20 + Math.random() * 12, size: 90 + Math.random() * 110 })));
+    most.current = Math.max(most.current, next.length);
+    setFresh(next.length > now.current.length ? next.at(-1) : '');
+    now.current = next;
+    setOn(next);
+    wreck(next, calm());
+  };
   useArrive(root, () => setNudge(true));
 
+  const left = (round || []).filter((b) => !on.includes(b));
+  const over = round !== null && !left.length;
+
+  const dead = useRef(0);
   function press() {
-    if (place.current === END) return;
-    clearTimeout(timer.current);
-    pressed.current = true;
-    const n = place.current + 1; // pressing after going back starts again from there
+    if (fixing) return;
+    if (over) {
+      dead.current += 1;
+      if (WHY[dead.current]) setSays(WHY[dead.current]);
+      if (dead.current === 100) finished('dotman', 'pressed a dead button 100 times');
+      return;
+    }
     setNudge(false);
-    setChosen(null);
-    setSaved(n);
-    show(n);
+    setDrawer(false);
+    let order = round;
+    if (!order) { order = newRound(); setRound(order); }
+    const bug = order.find((b) => !now.current.includes(b));
+    if (!bug) return;
+    // What came before it on its branch is always there already, unless you fixed it in between.
+    show(flick(now.current, bug));
+    setSeen((s) => [...new Set([...s, bug])]);
+    setSays(BUGS[bug].slice(1));
   }
-  // Passes every save on the way, so you watch each disaster undo itself.
-  // Fix everything also closes the bar when it's done.
-  function goTo(to, andClose = false) {
+  function whole(how) { // nothing is broken any more
+    setRepair(how === 'hand' && most.current >= 4 ? 'hand' : how === 'hand' ? '' : 'lazy');
+    most.current = 0;
+    finished('dotman', 'fixed my whole website');
+    setSays(FIXED);
+    setRound(null);
+    setSeen([]);
+    setKept(true);
+  }
+  function pick(bug) {
+    if (fixing) return;
+    const before = now.current;
+    const next = flick(before, bug);
+    show(next);
+    if (next.length > before.length) {
+      setSays(BUGS[bug].slice(1));
+      if (branchOf(bug).slide) visit(branchOf(bug).id);
+    } else repaired(before, next);
+  }
+  function branch(id) {
+    if (fixing) return;
+    const { bugs, slide } = BRANCHES.find((b) => b.id === id);
+    const before = now.current;
+    const next = before.filter((b) => !bugs.includes(b));
+    if (next.length === before.length) { if (slide) visit(id); return; }
+    show(next);
+    repaired(before, next, true);
+  }
+  function repaired(before, next, all) {
+    if (!next.length) {
+      if (!drawer && document.activeElement?.closest('.history')) boom.current.focus({ preventScroll: true });
+      whole('hand');
+    } else if (next.length === 1 && next[0] === 'cat') {
+      finished('dotman', 'kept my cat');
+      setSays(['You kept the cat.', 'Good choice. Everything else is back to normal.']);
+    } else {
+      const gone = before.length - next.length;
+      setSays(all ? [gone > 1 ? `One press, ${gone} fixes.` : 'One down.', 'That was the whole branch. The others are still broken.'] : gone > 1 ? [`One press, ${gone} fixes.`, 'Those were on the same branch, and built on the one you fixed.'] : ['One down.', 'Only that branch changed. The others are still broken.']);
+    }
+  }
+  // Takes off the newest bug first, so you watch each disaster undo itself. Then the bar goes away.
+  function fixAll() {
     clearTimeout(timer.current);
-    setChosen(to);
+    setFixing(true);
     const walk = () => {
-      if (place.current !== to) {
-        show(calm() ? to : place.current + Math.sign(to - place.current));
-        timer.current = setTimeout(walk, calm() ? 0 : andClose ? 280 : 550);
+      if (now.current.length) {
+        show(calm() ? [] : now.current.slice(0, -1));
+        timer.current = setTimeout(walk, calm() ? 0 : 280);
         return;
       }
-      if (to === 0) finished('dotman', 'fixed my whole website');
-      else if (to === 1) finished('dotman', 'kept my cat');
-      if (andClose) {
-        if (document.activeElement?.closest('.history')) boom.current.focus({ preventScroll: true }); // the button you pressed is about to go
-        setSaved(0);
-      }
+      const inside = document.activeElement?.closest('.history'); // the button you pressed is about to go
+      setFixing(false);
+      setDrawer(false);
+      whole();
+      if (inside) setTimeout(() => notch.current?.focus({ preventScroll: true }));
     };
     walk();
   }
-  function close() { setSaved(0); setChosen(null); }
+  function visit(id) {
+    document.querySelector(id === 'work' ? '.slim a[href="#work"]' : `.dock .${id}`).click();
+  }
 
   useEffect(() => () => { clearTimeout(timer.current); wreck([], true); }, []);
-  // On a phone the row is wider than the screen, so it follows the save you are on.
+  const bar = drawer || (round !== null && (on.length > 0 || fixing));
   useEffect(() => {
-    const now = bars.current?.children[at];
-    if (now) bars.current.scrollLeft = now.offsetLeft - bars.current.offsetLeft - 40;
-  }, [at, saved]);
-  useEffect(() => {
-    if (!saved) return undefined;
-    const key = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) goTo(0, true); };
+    if (!bar) return undefined;
+    const key = (e) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (now.current.length) fixAll(); else setDrawer(false);
+    };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
 
-  const there = chosen === at;
-  const fixed = there && at === 0;
-  let { title, text } = PRESSES[at];
-  if (fixed) { title = 'Good as new.'; text = 'That is dot-man. On Linux, going back is one command:'; }
-  else if (there && at === 1) { title = 'You kept the cat.'; text = 'Good choice. Everything else is back to normal.'; }
-
-  let bar = `You broke my website ${['', 'once', 'twice'][saved] || `${saved} times`}. Press a save to go back.`;
-  if (fixed) bar = 'Good as new. That was dot-man, on a whole website.';
-  else if (chosen !== null && !there) bar = at > chosen ? 'Rewinding...' : 'Going forward...';
-  else if (there && at === 1) bar = 'Everything is fixed, and you kept the cat.';
+  const fixed = says === FIXED;
+  // While you press the button, the bar only tells about branches it has touched.
+  const lanes = drawer ? BRANCHES : BRANCHES.map((b) => ({ ...b, bugs: b.bugs.filter((bug) => seen.includes(bug) || on.includes(bug)) })).filter((b) => b.bugs.length);
+  const face = <><path d="M12 8 34 24H66L88 8V56Q88 84 50 84T12 56Z" /><circle cx="35" cy="48" r="5" /><circle cx="65" cy="48" r="5" /><path className="mouth" d="M42 62Q46 68 50 62Q54 68 58 62" /></>;
+  const tab = (
+    <button ref={notch} className="notch" aria-expanded={drawer} aria-label={drawer ? 'Close the list of bugs' : 'Break one thing at a time'} title={drawer ? 'Close' : 'Break one thing at a time'} onClick={() => setDrawer(!drawer)}>
+      <Icon of="bug" />{on.length > 0 && <b>{on.length}</b>}
+    </button>
+  );
 
   return (
     <div className="which" ref={root}>
       <div className="play dont">
-        <h2>{title}</h2>
-        <p role="status">{text}</p>
+        <h2>{says[0]}</h2>
+        <p role="status">{says[1]}</p>
         {fixed ? <code className="command">dot-man navigate c83e5f0</code> : null}
         <div className="mount">
-          <button ref={boom} className={`btn boom ${nudge && !saved ? 'nudge' : ''}`} aria-disabled={at === END} onClick={press}>{at === END ? 'Ouch' : at ? 'Stop it' : "Don't press"}</button>
-          {(!saved || fixed) && <Tail line={() => (pressed.current ? "I'm still fixing what you broke." : 'Thank you for not pressing it.')} />}
+          <button ref={boom} className={`btn boom ${nudge && !on.length ? 'nudge' : ''}`} aria-disabled={over} onClick={press}>{over ? 'Ouch' : on.length ? 'Stop it' : "Don't press"}</button>
+          {!on.length && <Tail earned={repair === 'hand'} lazy={repair === 'lazy'} />}
         </div>
       </div>
-      {saved > 0 && createPortal(
+      {(bar || kept || setup !== 'main') && createPortal(
         <>
-          {at > 0 && <svg className="intruder" viewBox="0 0 100 90" aria-hidden="true"><path d="M12 8 34 24H66L88 8V56Q88 84 50 84T12 56Z" /><circle cx="35" cy="48" r="5" /><circle cx="65" cy="48" r="5" /><path className="mouth" d="M42 62Q46 68 50 62Q54 68 58 62" /></svg>}
-          <div className="history" role="region" aria-label="Saved versions of this website">
-            <p role="status">{bar}</p>
-            <ol ref={bars}>
-              {PRESSES.slice(0, saved + 1).map(({ save }, i) => (
-                <li key={i}><button className="save" aria-pressed={i === at} onClick={() => goTo(i)}><strong>{save || 'before you came'}</strong></button></li>
-              ))}
-            </ol>
-            {fixed ? <button className="btn" onClick={close}>Close</button> : <button className="btn main" onClick={() => goTo(0, true)}>Fix everything</button>}
-          </div>
+          {on.includes('cat') && <svg className="intruder" viewBox="0 0 100 90" aria-hidden="true">{face}</svg>}
+          {on.includes('crowd') && crowd.map((c, i) => <svg key={i} className="intruder guest" style={{ left: `min(${c.left}vw, 100vw - ${Math.ceil(c.size) + 4}px)`, width: c.size }} viewBox="0 0 100 90" aria-hidden="true">{face}</svg>)}
+          {bar ? (
+            <div className={`history ${drawer ? 'drawer' : ''}`} role="region" aria-label="What is broken on this website">
+              {drawer && tab}
+              {drawer && <Windows />}
+              <ol>{lanes.map((b) => <Lane key={b.id} {...b} on={on} fresh={drawer ? '' : fresh} onPick={pick} onBranch={branch} />)}</ol>
+              <button className="btn main" aria-disabled={!on.length} onClick={() => on.length && !fixing && fixAll()}><Icon of="fix" />Fix everything</button>
+            </div>
+          ) : tab}
         </>, document.body)}
     </div>
   );

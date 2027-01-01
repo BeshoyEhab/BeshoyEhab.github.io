@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { calm, useArrive } from '../lib/arrive.js';
 import { finished } from '../lib/played.js';
 import { teleport } from '../lib/teleport.js';
+import Icon from './Icon.jsx';
 import Blinker from './Blinker.jsx';
 
 const Earth = () => <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2f55e8" /><path fill="#8fe388" d="M12 30Q26 8 44 10Q50 22 36 28Q34 42 20 44Q12 40 12 30ZM62 12Q84 18 92 40Q88 54 78 46Q64 40 62 12ZM24 66Q40 58 48 74Q50 88 38 92Q24 86 24 66ZM70 68Q84 62 88 66Q82 82 70 86Q62 78 70 68Z" /><circle className="edge" cx="50" cy="50" r="48" /></svg>;
@@ -13,11 +14,39 @@ const Cat = () => (
   <svg viewBox="0 0 100 90"><path className="head" d="M12 8 34 24H66L88 8V56Q88 84 50 84T12 56Z" />
     <circle cx="35" cy="48" r="7" /><path className="line" d="M57 49Q65 42 73 49" /><path className="line" d="M42 63Q46 69 50 63Q54 69 58 63" /></svg>
 );
+const Duck = () => (
+  <svg viewBox="0 0 100 90"><path className="head" d="M20 62Q8 50 6 38 22 48 34 46 34 42 34 30 34 8 54 8 74 8 74 28 74 36 68 42 84 50 80 66 76 84 50 84 28 84 20 62Z" />
+    <path className="beak" d="M73 24 96 30 73 38Z" /><circle cx="60" cy="26" r="5" /><path className="line" d="M40 62Q52 72 62 60" /></svg>
+);
+const Cup = () => (
+  <svg viewBox="0 0 100 90"><path className="line" d="M68 38H84Q94 38 94 50T82 64H68M28 14Q34 8 28 2M46 14Q52 8 46 2" /><path className="head" d="M10 24H70V70Q70 84 56 84H24Q10 84 10 70Z" />
+    <circle cx="28" cy="46" r="5" /><path className="line" d="M46 47Q52 41 58 47M34 60Q40 67 46 60" /></svg>
+);
+const Robot = () => (
+  <svg viewBox="0 0 100 90"><path className="line" d="M30 22V6" /><circle cx="30" cy="6" r="5" /><path className="head" d="M12 22H88V80H12Z" />
+    <circle cx="34" cy="44" r="8" /><path className="line" d="M58 44H76M32 65H56" /></svg>
+);
+// The cat always goes first. After that it's a surprise. None of them looks the same in a mirror.
+const TRAVELLERS = { cat: Cat, duck: Duck, mug: Cup, robot: Robot };
+const nextOne = (old) => { const rest = Object.keys(TRAVELLERS).filter((w) => w !== old); return rest[Math.floor(Math.random() * rest.length)]; };
 const flip = (turn, mirror) => `scale(${mirror ? -1 : 1}, ${turn ? -1 : 1})`;
 const wrong = (turn, mirror) => (turn && mirror ? 'upside down and mirrored' : turn ? 'upside down' : 'mirrored');
 
+// One of the two notes from Earth. It shows what to do, and gets a tick once the box is like that.
+function Note({ n, icon, yes, no, needed, done }) {
+  return (
+    <li className={`sticky ${needed ? '' : 'never'}`}>
+      <b aria-hidden="true">{n}</b>
+      <span className="sign" aria-hidden="true"><Icon of={icon} /></span>
+      <strong>{needed ? yes : no}</strong>
+      {done && <span className="ticked" role="img" aria-label="Done"><Icon of="tick" /></span>}
+    </li>
+  );
+}
+
 export default function Teleport() {
   const [stage, setStage] = useState('home'); // home, sending, box, notes, fix, open
+  const [who, setWho] = useState('cat');
   const [tilt, setTilt] = useState(18);
   const [trip, setTrip] = useState({}); // what the two measurements on Earth said
   const [turn, setTurn] = useState(false); // the repairs you made
@@ -46,21 +75,22 @@ export default function Teleport() {
   const safe = !turned && !mirrored;
   function open() {
     setStage('open');
-    if (safe) finished('quantum', 'teleported my cat');
+    if (safe) finished('quantum', `teleported my ${who}`);
   }
-  function home() { setStage('home'); setTilt((Math.random() < 0.5 ? -1 : 1) * (12 + Math.round(Math.random() * 18))); }
+  function home() { if (safe) setWho(nextOne(who)); setStage('home'); setTilt((Math.random() < 0.5 ? -1 : 1) * (12 + Math.round(Math.random() * 18))); }
 
   const TEXT = {
-    home: ['Teleport my cat to the Moon.', 'No rocket and no copy. Only quantum.'],
-    sending: ['Teleporting...', 'Hold on, cat.'],
-    box: ['The cat is in the box.', 'But it may be upside down, or mirrored, or both. The notes on how to fix it are still on Earth.'],
-    notes: ['The notes are on their way.', 'They travel like any message, so this is never faster than light.'],
-    fix: ['The notes are here.', trip.turn || trip.mirror ? `They say: ${[trip.turn && 'turn it over', trip.mirror && 'mirror it'].filter(Boolean).join(' and ')}.` : 'They say: leave it as it is. Lucky cat.'],
+    home: [`Teleport my ${who} to the Moon.`, 'No rocket and no copy. Only quantum.'],
+    sending: ['Teleporting...', `Hold on, ${who}.`],
+    box: [`The ${who} is in the box.`, 'It may be upside down or mirrored. Earth wrote two notes that say how to fix it. Get them first.'],
+    notes: ['Two notes are on their way.', 'They travel like any message, so this is never faster than light.'],
+    fix: [safe ? 'Now open it.' : 'Do what the notes say.', `Sending the ${who} meant measuring it twice on Earth. Each answer became a note.`],
     open: safe
-      ? ['My cat is on the Moon!', read ? 'And it left Earth, because quantum things can be moved but never copied. Labs really do this, with particles instead of cats.' : 'You opened it without the notes and got lucky. That works one time in four.']
-      : ['Oh no, my cat.', `It came out ${wrong(turned, mirrored)}. ${read ? 'Do exactly what the notes say.' : 'The notes would have told you how to fix it.'}`],
+      ? [`My ${who} is on the Moon!`, read ? 'And it left Earth, because quantum things can be moved but never copied. Labs really do this, with particles instead.' : 'You opened it without the notes and got lucky. That works one time in four.']
+      : [`Oh no, my ${who}.`, `It came out ${wrong(turned, mirrored)}. ${read ? 'Do exactly what the notes say.' : 'The notes would have told you how to fix it.'}`],
   };
   const [title, text] = TEXT[stage];
+  const Traveller = TRAVELLERS[who];
   const boxed = ['box', 'notes', 'fix'].includes(stage);
 
   return (
@@ -68,25 +98,30 @@ export default function Teleport() {
       <div className="screen">
         <div className={`worlds ${stage === 'home' || stage === 'open' ? '' : 'linked'}`}>
           <div className="planet" aria-hidden="true"><Ring /><Earth />
-            {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : hop ? 'hop' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Cat /></div></div>}
-            <strong>{stage === 'home' ? 'My cat' : stage === 'sending' ? 'Bye' : 'No cat'}</strong></div>
+            {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : hop ? 'hop' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Traveller /></div></div>}
+            {stage === 'box' && <div className="rider waiting"><i className="slip">1</i><i className="slip">2</i></div>}
+            <strong>{stage === 'home' ? `My ${who}` : stage === 'sending' ? 'Bye' : stage === 'box' ? 'Two notes' : `No ${who}`}</strong></div>
           <div className="planet moon"><Ring /><Moon />
             {(boxed || stage === 'sending') && <div className={`rider crate ${stage === 'sending' ? 'coming' : ''}`} aria-hidden="true"><div style={{ transform: flip(turn, mirror) }}>?</div></div>}
-            {stage === 'open' && <div className="rider landed" aria-hidden="true"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Cat /></div></div>}
+            {stage === 'open' && <div className="rider landed" aria-hidden="true"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Traveller /></div></div>}
             {(stage === 'home' || stage === 'open') && <Blinker />}
-            <strong aria-hidden="true">{stage === 'open' ? (safe ? 'My cat' : 'My poor cat') : boxed ? 'Some cat' : 'The Moon'}</strong></div>
+            <strong aria-hidden="true">{stage === 'open' ? (safe ? `My ${who}` : `My poor ${who}`) : boxed ? `Some ${who}` : 'The Moon'}</strong></div>
           {stage === 'notes' && <><i className="memo one" aria-hidden="true">1</i><i className="memo two" aria-hidden="true">2</i></>}
         </div>
       </div>
       <div className="play">
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p role="status">{text}</p>
+        {stage === 'fix' && <ul className="stickies" aria-label="The notes from Earth">
+          <Note n="1" icon="over" yes="Turn it over" no="Don't turn it" needed={trip.turn} done={!turned} />
+          <Note n="2" icon="mirror" yes="Mirror it" no="Don't mirror it" needed={trip.mirror} done={!mirrored} />
+        </ul>}
         <div className="row">
-          {(stage === 'home' || stage === 'sending') && <button className="btn main" aria-disabled={stage !== 'home'} onClick={() => stage === 'home' && send()}>Teleport it</button>}
-          {(stage === 'box' || stage === 'notes') && <button className="btn main" aria-disabled={stage !== 'box'} onClick={() => stage === 'box' && getNotes()}>Get the notes</button>}
-          {stage === 'fix' && <><button className="btn" aria-pressed={turn} onClick={() => setTurn(!turn)}>Turn it over</button><button className="btn" aria-pressed={mirror} onClick={() => setMirror(!mirror)}>Mirror it</button></>}
-          {boxed && <button className={`btn ${stage === 'fix' ? 'main' : ''}`} aria-disabled={stage === 'notes'} onClick={() => stage !== 'notes' && open()}>{stage === 'fix' ? 'Open the box' : 'Just open it'}</button>}
-          {stage === 'open' && <button className="btn main" onClick={home}>{safe ? 'Bring it back' : 'Try again'}</button>}
+          {(stage === 'home' || stage === 'sending') && <button className="btn main" aria-disabled={stage !== 'home'} onClick={() => stage === 'home' && send()}><Icon of="link" />Teleport it</button>}
+          {(stage === 'box' || stage === 'notes') && <button className="btn main" aria-disabled={stage !== 'box'} onClick={() => stage === 'box' && getNotes()}><Icon of="letter" />Get the notes</button>}
+          {stage === 'fix' && <><button className="btn" aria-pressed={turn} onClick={() => setTurn(!turn)}><Icon of="over" />Turn it over</button><button className="btn" aria-pressed={mirror} onClick={() => setMirror(!mirror)}><Icon of="mirror" />Mirror it</button></>}
+          {boxed && <button className={`btn ${stage === 'fix' && safe ? 'main' : ''}`} aria-disabled={stage === 'notes'} onClick={() => stage !== 'notes' && open()}><Icon of="box" />{stage === 'fix' ? 'Open the box' : 'Just open it'}</button>}
+          {stage === 'open' && <button className="btn main" onClick={home}><Icon of="again" />{safe ? 'Bring it back' : 'Try again'}</button>}
         </div>
       </div>
     </div>

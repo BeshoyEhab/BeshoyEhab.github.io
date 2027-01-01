@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { calm } from '../lib/arrive.js';
 import BEATS from '../lib/beats.json';
 import { finished } from '../lib/played.js';
+import Icon from './Icon.jsx';
 import Dangler from './Dangler.jsx';
 
 // Real test recordings from the project, picked at random, with the trained classifier's real answers.
@@ -26,6 +27,8 @@ const points = (beats) => {
   return { hit, wrong, you: Math.max(0, hit - wrong), ai: beats.filter((b) => b.told).length };
 };
 const who = (b) => (b.mark === 'hit' ? (b.ai ? 'both of you' : 'only you') : b.ai ? 'only my classifier' : 'nobody');
+// The first race is a plain one. Every race after that has one of these, never the same one twice in a row.
+const TWISTS = { fog: 'Now in the fog. You only see the middle.', quick: 'Now with a lot more coffee.', over: 'Now upside down. Spikes point to the floor.' };
 const COLOURS = { shown: '#ffe98a', hit: '#8fe388', wrong: '#ffb3a8', missed: '#ffb3a8' };
 
 export default function OddBeat() {
@@ -55,6 +58,7 @@ export default function OddBeat() {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       const { beats, playing } = run.current;
+      const twist = playing ? run.current.twist : '';
       const idle = run.current.review || lesson;
       const at = still ? Math.floor(run.current.at + 0.5) : run.current.at;
       const size = Math.min(w / 2.6, 280);
@@ -70,7 +74,7 @@ export default function OddBeat() {
       c.beginPath();
       for (let k = from; k <= to; k++) {
         const { line } = get(k);
-        line.forEach((v, i) => c.lineTo(left + (k - at + i / (line.length - 1)) * size, h * 0.55 - v * h * 0.42));
+        line.forEach((v, i) => c.lineTo(left + (k - at + i / (line.length - 1)) * size, twist === 'over' ? h * 0.4 + v * h * 0.38 : h * 0.55 - v * h * 0.42));
       }
       c.fillStyle = '#17203a'; c.textAlign = 'center'; c.font = `700 ${size < 200 ? 16 : 20}px "Source Sans 3", sans-serif`;
       for (let k = from; k <= to; k++) {
@@ -80,6 +84,7 @@ export default function OddBeat() {
         if (words) c.fillText(words, left + (k - at + SPIKE) * size, h - (h < 260 ? 14 : 28));
       }
       c.strokeStyle = '#17203a'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
+      if (twist === 'fog') { c.fillStyle = '#e4ecf4'; c.fillRect(0, 0, left, h); c.fillRect(left + size, 0, w, h); }
       if (playing) { c.lineWidth = 3; c.setLineDash([10, 8]); c.strokeRect(left, 6, size, h - 12); c.setLineDash([]); }
     }
 
@@ -88,7 +93,7 @@ export default function OddBeat() {
       const gap = Math.min(0.05, (now - before) / 1000);
       before = now;
       if (r.playing) {
-        r.at += gap * (still ? 0.6 : 0.8 + (r.at / TOTAL) * 1.2); // speeds up from 0.8 to 2 beats a second
+        r.at += gap * (r.twist === 'quick' ? 1.35 : 1) * (still ? 0.6 : 0.8 + (r.at / TOTAL) * 1.2); // speeds up from 0.8 to 2 beats a second
         const gone = r.beats[Math.floor(r.at - SPIKE - LATE)];
         if (gone && !gone.over) {
           gone.over = true;
@@ -122,9 +127,10 @@ export default function OddBeat() {
   useEffect(() => { if (stage === 'done') heading.current?.focus({ preventScroll: true }); }, [stage]);
 
   const begin = () => {
-    run.current = { at: -1.5, beats: newRun(), playing: true };
+    const twist = run.current.twist === undefined ? '' : any(Object.keys(TWISTS).filter((t) => t !== run.current.twist));
+    run.current = { at: -1.5, beats: newRun(), playing: true, twist };
     setScore({ hit: 0, wrong: 0, you: 0, ai: 0 });
-    setSay('Tap the different ones when they reach the middle.');
+    setSay(TWISTS[twist] || 'Tap the different ones when they reach the middle.');
     setStage('play');
   };
   function tap() {
@@ -159,8 +165,8 @@ export default function OddBeat() {
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p role="status">{text}</p>
         {stage === 'play'
-          ? <button key="tap" className="btn tap" autoFocus {...press}>Tap</button>
-          : <button key="start" className="btn" onClick={begin}>{stage === 'done' ? 'Race again' : 'Start the race'}</button>}
+          ? <button key="tap" className="btn tap" autoFocus {...press}><Icon of="hand" />Tap</button>
+          : <button key="start" className="btn" onClick={begin}><Icon of={stage === 'done' ? 'again' : 'flag'} />{stage === 'done' ? 'Race again' : 'Start the race'}</button>}
       </div>
     </div>
   );
