@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { calm, useArrive } from '../lib/arrive.js';
+import { tumble } from '../lib/tumble.js';
 import { finished } from '../lib/played.js';
 import { useSetup } from '../lib/setup.js';
 import { BRANCHES, branchOf, flick, newRound, wreck } from '../lib/wreck.js';
@@ -85,6 +86,23 @@ export default function DontPress() {
     wreck(next, calm());
   };
   useArrive(root, () => setNudge(true));
+
+  // While nothing is broken yet, some letters fall off by themselves each time you arrive.
+  const undo = useRef(null);
+  const untouched = says === START;
+  useEffect(() => {
+    if (!untouched || calm()) return undefined;
+    const slide = root.current.closest('.project');
+    let stop = () => {};
+    let timer = 0;
+    const leave = () => { clearTimeout(timer); stop(); };
+    const arrive = () => { leave(); timer = setTimeout(() => { if (!document.documentElement.dataset.wreck) stop = tumble(slide, boom.current, undo.current); }, 700); };
+    slide.addEventListener('arrive', arrive);
+    slide.addEventListener('leave', leave);
+    addEventListener('resize', leave);
+    if ('here' in slide.dataset) arrive();
+    return () => { leave(); slide.removeEventListener('arrive', arrive); slide.removeEventListener('leave', leave); removeEventListener('resize', leave); };
+  }, [untouched]);
 
   const left = (round || []).filter((b) => !on.includes(b));
   const over = round !== null && !left.length;
@@ -196,8 +214,11 @@ export default function DontPress() {
   return (
     <div className="which" ref={root}>
       <div className="play dont">
-        <h2>{says[0]}</h2>
+        {untouched
+          ? <h2 aria-label={START[0]}><span>{START[0].split(' ').map((w, i) => <Fragment key={i}>{i > 0 && ' '}<span className="whole" aria-hidden="true">{[...w].map((c, j) => <span key={j} className="ch">{c}</span>)}</span></Fragment>)}</span></h2>
+          : <h2>{says[0]}</h2>}
         <p role="status">{says[1]}</p>
+        {untouched && <code ref={undo} className="command undo" aria-hidden="true">dot-man navigate main</code>}
         {fixed ? <code className="command">dot-man navigate c83e5f0</code> : null}
         <div className="mount">
           <button ref={boom} className={`btn boom ${nudge && !on.length ? 'nudge' : ''}`} aria-disabled={over} onClick={press}>{over ? 'Ouch' : on.length ? 'Stop it' : "Don't press"}</button>

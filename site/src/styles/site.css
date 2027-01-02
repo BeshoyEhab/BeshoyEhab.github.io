@@ -96,7 +96,6 @@ code, pre { font: 17px/1.6 'IBM Plex Mono', monospace; }
 .rider > div { width: 100%; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); } .rider svg { overflow: visible; fill: var(--ink); }
 .rider .head { fill: var(--dotman); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .rider .line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .crate { background: #d9a066; border: var(--line); font: 400 calc(var(--planet) * .34)/1 'Bowlby One', sans-serif; }
-.hop { animation: hop .45s .2s 2; } @keyframes hop { 50% { translate: 0 -22%; } }
 .leaving { animation: leave 1.2s ease-in both; } @keyframes leave { 30% { scale: 1.12; rotate: -12deg; } 100% { scale: 0; rotate: 1080deg; } }
 .coming { animation: come 1.2s ease-out both; } @keyframes come { 0%, 55% { scale: 0; rotate: -540deg; } 85% { scale: 1.15; } 100% { scale: 1; } }
 .landed { animation: landed .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes landed { from { scale: .3; } }
@@ -212,7 +211,7 @@ dt { font-weight: 700; } dd { margin-bottom: 20px; max-width: 62ch; }
 .how form { margin-top: 28px; }
 
 /* animated-fetch: draw on the mug */
-.easel { cursor: crosshair; touch-action: none; } #fetch .easel:focus-visible { outline-color: #fff; }
+.easel { cursor: crosshair; touch-action: pan-y pinch-zoom; } .easel.armed { touch-action: none; } #fetch .easel:focus-visible { outline-color: #fff; }
 .paints { display: flex; flex-wrap: wrap; gap: 12px; }
 .paint { width: 48px; height: 48px; padding: 0; border: var(--line); border-radius: 50%; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: translate .15s, box-shadow .15s; }
 .paint[aria-pressed='true'] { translate: 3px 3px; box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--ink); }
@@ -457,3 +456,27 @@ body:has(.dock[data-away]) > .notch { bottom: 0; border-color: #fff; } .drawer .
 .lane .place { position: relative; } .lane .place[aria-disabled='true'] { cursor: default; } .place > i { position: absolute; right: -8px; bottom: -8px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #17203a; border-radius: 50%; background: #fff; color: #17203a; font-size: 12px; } .lane.buttons { --c: #b8f0ff; }
 /* Your knocks on the Moon: one dot each, green when the number was right, red when it was not. */
 .knocks { position: absolute; z-index: 3; left: 50%; bottom: 14%; translate: -50% 0; display: flex; gap: 8px; padding: 9px 13px; border: var(--line); border-radius: 24px; background: #fff; pointer-events: none; } .knocks i { width: 16px; height: 16px; border-radius: 50%; background: #17203a; animation: fresh .3s cubic-bezier(.3, 1.6, .5, 1); } .knocks.yes { background: #8fe388; } .knocks.no { background: #ff8a7a; }
+
+/* Each slide starts its story when you get there, and leaves the end to you. */
+.ask { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.first .bubble { animation: asking .9s .3s steps(18) backwards; } @keyframes asking { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.pick { flex: none; display: grid; justify-items: center; padding: 6px 12px; border: var(--line); border-radius: 10px; background: var(--ink); color: #fff; font-style: normal; font-weight: 700; font-size: 14px; line-height: 1.2; rotate: 6deg; animation: deal .5s 2.6s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.pick b { font: 400 30px/1.1 'Bowlby One', sans-serif; } @keyframes deal { from { opacity: 0; scale: 2; rotate: -20deg; } }
+.first .card:not([aria-disabled='true']) { animation: weigh .45s backwards; } .first .card:nth-child(1) { animation-delay: 1.3s; } .first .card:nth-child(2) { animation-delay: 1.6s; } .first .card:nth-child(3) { animation-delay: 1.9s; } .first .card:nth-child(4) { animation-delay: 2.2s; }
+@keyframes weigh { 50% { outline: 6px solid var(--dotman); outline-offset: 2px; } }
+.whole { white-space: nowrap; } .ch { display: inline-block; } .ch.off { position: relative; z-index: 5; pointer-events: none; }
+.play.dont { position: relative; } .play .undo { position: absolute; z-index: 5; padding: 4px 12px; left: 50%; translate: -50% 0; width: max-content; margin: 0; opacity: 0; pointer-events: none; transition: opacity .2s; } .play .undo.on { opacity: 1; }
+.dont .boom.bonk { animation: bonk .25s; } @keyframes bonk { 40% { scale: 1.08 .9; } }
+.ask { position: relative; } .flying { position: absolute; left: 0; top: 0; z-index: 6; padding: 4px 12px; border: var(--line); border-radius: 10px; background: var(--dotman); color: var(--ink); font-style: normal; font-weight: 700; pointer-events: none; opacity: 0; }
+.crate { animation: knock 2.4s 1s infinite; } .crate.coming { animation: none; } @keyframes knock { 0%, 20%, 100% { rotate: 0deg; } 5% { rotate: -7deg; } 10% { rotate: 6deg; } 15% { rotate: -3deg; } }
+#ecg .screen { position: relative; } .tally { position: absolute; z-index: 1; top: 14px; left: 50%; translate: -50% 0; width: max-content; margin: 0; padding: 6px 14px; border: var(--line); border-radius: 10px; background: var(--surface); font-weight: 700; pointer-events: none; }
+@media (min-width: 1000px) { .tally { left: auto; right: 24px; translate: none; } }
+@media (max-width: 560px) {
+  .hero, .intro { display: flex; flex-direction: column; } .intro { display: contents; }
+  .hello { display: none; } .hero .stage { margin-top: 24px; padding-top: 20px; } .intro > p:not(.lead) { order: 2; } .hero .stage { order: 1; } .hero .note { margin-bottom: 24px; }
+}
+.crate::before, .crate::after { content: ''; position: absolute; width: 26%; height: 26%; background: var(--dotman); opacity: 0; pointer-events: none; }
+.crate::before { left: 12%; bottom: 100%; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform-origin: bottom; } .crate::after { right: 12%; top: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; }
+.crate:not(.coming)::before { animation: ears 4.8s 1.2s infinite; } .crate:not(.coming)::after { animation: ears 4.8s 3.6s infinite; }
+@keyframes ears { 0%, 30%, 100% { opacity: 0; scale: 1 0; } 6%, 22% { opacity: 1; scale: 1 1; } }
+.three { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 0; list-style: none; font-weight: 700; } .three li { display: flex; align-items: center; gap: 8px; } .three li::before { content: ''; flex: none; width: 12px; height: 12px; border: 2px solid var(--ink); background: var(--dotman); } .intro h1 + .three { margin-top: 14px; }

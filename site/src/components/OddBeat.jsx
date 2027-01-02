@@ -36,6 +36,7 @@ export default function OddBeat() {
   const [score, setScore] = useState({ hit: 0, wrong: 0, you: 0, ai: 0 });
   const [say, setSay] = useState('');
   const canvas = useRef(null);
+  const tally = useRef(null);
   const heading = useRef(null);
   const run = useRef({ at: 0, beats: null, playing: false });
 
@@ -84,6 +85,18 @@ export default function OddBeat() {
         if (words) c.fillText(words, left + (k - at + SPIKE) * size, h - (h < 260 ? 14 : 28));
       }
       c.strokeStyle = '#17203a'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
+      // Before a race, the classifier slams a red frame on every odd beat as it reaches the middle.
+      if (!playing && !run.current.review && !still) {
+        for (let k = Math.max(1, from); k <= to; k++) {
+          const age = at - (k + SPIKE - 0.5);
+          if (!(k % 2) || age < 0) continue;
+          const grow = 1 + Math.max(0, 0.25 - age) * 2.4;
+          const wide = size * 0.62 * grow;
+          const high = h * 0.78 * grow;
+          c.strokeStyle = '#c9241a'; c.lineWidth = 7;
+          c.strokeRect(left + (k - at + SPIKE) * size - wide / 2, h * 0.47 - high / 2, wide, high);
+        }
+      }
       if (twist === 'fog') { c.fillStyle = '#e4ecf4'; c.fillRect(0, 0, left, h); c.fillRect(left + size, 0, w, h); }
       if (playing) { c.lineWidth = 3; c.setLineDash([10, 8]); c.strokeRect(left, 6, size, h - 12); c.setLineDash([]); }
     }
@@ -109,7 +122,11 @@ export default function OddBeat() {
           setScore({ ...p, trick: r.beats.some((b) => b.odd && !b.ai && b.mark === 'hit') });
           setStage('done');
         }
-      } else if (!still) r.at += gap * 0.6;
+      } else if (!still) {
+        r.at += gap * 0.6;
+        // Every second heartbeat here is an odd one.
+        if (!r.review && tally.current) tally.current.textContent = Math.min(99, Math.max(0, Math.floor((r.at - SPIKE + 1.5) / 2)));
+      }
       draw();
       frame = requestAnimationFrame(tick);
     }
@@ -160,7 +177,7 @@ export default function OddBeat() {
 
   return (
     <div className="which">
-      <div className="screen"><canvas className="strip" ref={canvas} aria-hidden="true" onPointerDown={stage === 'play' ? press.onPointerDown : undefined} />{stage !== 'play' && <Dangler />}</div>
+      <div className="screen"><canvas className="strip" ref={canvas} aria-hidden="true" onPointerDown={stage === 'play' ? press.onPointerDown : undefined} />{stage === 'idle' && <p className="tally" aria-hidden="true">My classifier <b ref={tally}>0</b>, you 0</p>}{stage !== 'play' && <Dangler />}</div>
       <div className="play">
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p role="status">{text}</p>

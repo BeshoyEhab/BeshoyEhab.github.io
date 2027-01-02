@@ -5,6 +5,7 @@ import { START, customers } from '../lib/rounds.js';
 import { finished } from '../lib/played.js';
 import Icon from './Icon.jsx';
 import Lurker from './Lurker.jsx';
+import { throwWords } from '../lib/words.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -74,6 +75,18 @@ export default function BeatMySearch() {
   const r = ROUNDS[round];
   const open = choice !== undefined;
   const botPick = r && pick(r.question);
+
+  // Each new customer's words fly to the bot's pick, and again when you come back to the slide.
+  useEffect(() => {
+    if (done || open || calm()) return undefined;
+    const slide = root.current.closest('.first');
+    const matched = search(r.question)[0]?.matched || [];
+    let stop = () => {};
+    const go = () => { stop(); stop = throwWords(slide.querySelector('.ask'), r.question, matched); };
+    go();
+    slide.addEventListener('arrive', go);
+    return () => { stop(); slide.removeEventListener('arrive', go); };
+  }, [r?.question, open]);
 
   // Changes the state, letting the browser animate the stage from half to full width.
   const change = (update) => {
@@ -145,10 +158,13 @@ export default function BeatMySearch() {
     <div className={`game ${open ? 'open' : ''}`} ref={root}>
       <div>
         <h2 aria-label={QUESTION}>{[...QUESTION].map((c, i) => (/[a-z]/i.test(c) ? <span key={i} className="letter" aria-hidden="true">{c}</span> : c))}</h2>
-        <p className="status">{round === 0 && !open
+        <p className={`status ${round === 0 && !open ? 'hello' : ''}`}>{round === 0 && !open
           ? 'A customer walks into my demo bookshop. Pick the card that answers. My bot is picking too.'
           : `Customer ${round + 1} of ${ROUNDS.length}. You ${score.you}, my bot ${score.bot}.`}</p>
-        <p className="bubble" ref={open ? null : heading} tabIndex={-1}>{r.question}</p>
+        <div className="ask">
+          <p key={round} className="bubble" ref={open ? null : heading} tabIndex={-1}>{r.question}</p>
+          {!open && <i key={`pick${round}`} className="pick" aria-hidden="true"><b>?</b>My bot</i>}
+        </div>
         <div className="cards">
           {r.cards.map((c) => {
             const state = !open ? '' : c.title === r.right ? 'right' : (c.title === choice || c.title === botPick) ? 'wrong' : 'out';

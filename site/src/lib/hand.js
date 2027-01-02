@@ -1,7 +1,8 @@
 // A hand that shows what to press on each slide, without a word. It taps a few times after the slide
 // arrives, and never comes back to a slide you have already touched.
-const SHOWS = [['.first', '.card', 'tap'], ['#dotman', '.boom', 'tap'], ['#quantum', '.play .btn', 'tap'], ['#ecg', '.play .btn', 'tap'], ['#fetch', '.easel', 'draw']];
-for (const [where, what, how] of SHOWS) {
+// The last number is how long it waits, so the slide's own story goes first.
+const SHOWS = [['.first', '.card', 'tap', 3200], ['#dotman', '.boom', 'tap', 4300], ['#quantum', '.play .btn', 'tap', 2800], ['#ecg', '.play .btn', 'tap', 3000], ['#fetch', '.easel', 'draw', 1100]];
+for (const [where, what, how, wait] of SHOWS) {
   const slide = document.querySelector(where);
   let hand = null;
   let timer = 0;
@@ -21,7 +22,7 @@ for (const [where, what, how] of SHOWS) {
       hand.style.top = `${a.top - s.top + a.height * (how === 'draw' ? 0.6 : 0.62)}px`;
       hand.addEventListener('animationend', gone);
       slide.append(hand);
-    }, 1100);
+    }, wait);
   };
   const touched = () => { gone(); slide.removeEventListener('arrive', come); };
   slide.addEventListener('arrive', come);

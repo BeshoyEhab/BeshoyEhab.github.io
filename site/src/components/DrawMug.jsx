@@ -43,6 +43,9 @@ export default function DrawMug() {
   const root = useRef(null);
   const live = useRef(EMPTY); // the drawing right now, even between two renders
   const last = useRef(null);
+  // A finger swiping up the mug scrolls the page. It paints only after you tap it, drag across it or pick a colour.
+  const [armed, setArmed] = useState(false);
+  const wait = useRef(null); // a finger that is down and hasn't shown what it wants
   const timer = useRef(0);
   const touched = useRef(false);
   const idea = useRef(0);
@@ -101,18 +104,44 @@ export default function DrawMug() {
   }
   function down(e) {
     if (e.button) return;
+    if (e.pointerType === 'touch' && !armed) { wait.current = { x: e.clientX, y: e.clientY }; return; }
+    paint(e, e.clientX, e.clientY);
+  }
+  function paint(e, x, y) {
     start();
     e.currentTarget.setPointerCapture(e.pointerId);
     last.current = null;
-    line(squareAt(e.currentTarget, e.clientX, e.clientY));
+    line(squareAt(e.currentTarget, x, y));
   }
   function move(e) {
+    const held = wait.current;
+    if (held) {
+      const across = Math.abs(e.clientX - held.x);
+      if (across < 8 || across < Math.abs(e.clientY - held.y)) return;
+      wait.current = null;
+      setArmed(true);
+      paint(e, held.x, held.y);
+    }
     if (!last.current) return;
     const el = e.currentTarget;
     const points = e.nativeEvent.getCoalescedEvents?.() || [];
     (points.length ? points : [e]).forEach((p) => line(squareAt(el, p.clientX, p.clientY)));
   }
-  function up() { if (last.current) { last.current = null; setStroke({ colour }); done(); } }
+  function up(e) {
+    const held = wait.current;
+    wait.current = null;
+    if (held && e.type === 'pointerup') { setArmed(true); paint(e, held.x, held.y); } // a tap
+    if (last.current) { last.current = null; setStroke({ colour }); done(); }
+  }
+  // Once you scroll away or touch somewhere else, swiping the mug scrolls again.
+  useEffect(() => {
+    const slide = root.current.closest('.project');
+    const rest = () => setArmed(false);
+    const away = (e) => { if (!e.target.closest?.('.easel, #fetch .play')) rest(); };
+    slide.addEventListener('leave', rest);
+    addEventListener('pointerdown', away);
+    return () => { slide.removeEventListener('leave', rest); removeEventListener('pointerdown', away); };
+  }, []);
   const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   function key(e) {
     const middle = Math.floor(ROWS / 2) * COLS + Math.floor(COLS / 2);
@@ -168,7 +197,7 @@ export default function DrawMug() {
     <div className="which" ref={root}>
       <div className="screen">
         <div className="mugs">
-          <div className="cup"><Mug art={art} cursor={cursor} className="easel" tabIndex={0} role="application" aria-label="A steaming mug you can draw on. Move with the arrow keys and press space to paint."
+          <div className="cup"><Mug art={art} cursor={cursor} className={`easel ${armed ? 'armed' : ''}`} tabIndex={0} role="application" aria-label="A steaming mug you can draw on. Move with the arrow keys and press space to paint."
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => setCursor(-1)} />
             <Barista stroke={stroke} /></div>
           <code>{mine ? 'animated-fetch --art my-mug.gif' : 'animated-fetch --art mug -o logo=none'}</code>
@@ -178,7 +207,7 @@ export default function DrawMug() {
         <h2>{mine ? 'Nice mug.' : 'Draw on my mug.'}</h2>
         <p role="status">{text}</p>
         <div className="paints" role="group" aria-label="Colours">
-          {COLOURS.map(([name, hex], i) => <button key={name} className={`paint ${i ? '' : 'eraser'}`} style={{ background: hex }} aria-pressed={colour === i} aria-label={name} title={name} onClick={() => setColour(i)} />)}
+          {COLOURS.map(([name, hex], i) => <button key={name} className={`paint ${i ? '' : 'eraser'}`} style={{ background: hex }} aria-pressed={colour === i} aria-label={name} title={name} onClick={() => { setColour(i); setArmed(true); }} />)}
           <button className="paint twin" aria-pressed={twin} aria-label="Paint both sides at once" title="Paint both sides at once" onClick={() => setTwin(!twin)}><Icon of="mirror" /></button>
         </div>
         <div className="row">

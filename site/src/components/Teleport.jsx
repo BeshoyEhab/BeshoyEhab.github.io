@@ -52,18 +52,20 @@ export default function Teleport() {
   const [turn, setTurn] = useState(false); // the repairs you made
   const [mirror, setMirror] = useState(false);
   const [read, setRead] = useState(false); // did you wait for the notes?
-  const [hop, setHop] = useState(false);
   const root = useRef(null);
   const heading = useRef(null);
   const timer = useRef(0);
 
-  useArrive(root, () => setHop(true));
+  // The story starts by itself and stops at the closed box. The rest is yours.
+  const touched = useRef(false);
+  useArrive(root, () => { timer.current = setTimeout(() => !touched.current && send(), 900); });
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { if (stage === 'open') heading.current?.focus({ preventScroll: true }); }, [stage]);
   const later = (next, ms) => { clearTimeout(timer.current); timer.current = setTimeout(setStage, calm() ? 0 : ms, next); };
 
   function send() {
-    setHop(false); setTurn(false); setMirror(false); setRead(false);
+    touched.current = true;
+    setTurn(false); setMirror(false); setRead(false);
     setTrip(teleport(tilt));
     setStage('sending');
     later('box', 1300);
@@ -98,13 +100,13 @@ export default function Teleport() {
       <div className="screen">
         <div className={`worlds ${stage === 'home' || stage === 'open' ? '' : 'linked'}`}>
           <div className="planet" aria-hidden="true"><Ring /><Earth />
-            {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : hop ? 'hop' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Traveller /></div></div>}
+            {(stage === 'home' || stage === 'sending') && <div className={`rider ${stage === 'sending' ? 'leaving' : ''}`}><div style={{ transform: `rotate(${tilt}deg)` }}><Traveller /></div></div>}
             {stage === 'box' && <div className="rider waiting"><i className="slip">1</i><i className="slip">2</i></div>}
             <strong>{stage === 'home' ? `My ${who}` : stage === 'sending' ? 'Bye' : stage === 'box' ? 'Two notes' : `No ${who}`}</strong></div>
           <div className="planet moon"><Ring /><Moon />
             {(boxed || stage === 'sending') && <div className={`rider crate ${stage === 'sending' ? 'coming' : ''}`} aria-hidden="true"><div style={{ transform: flip(turn, mirror) }}>?</div></div>}
             {stage === 'open' && <div className="rider landed" aria-hidden="true"><div style={{ transform: `${flip(turned, mirrored)} rotate(${tilt}deg)` }}><Traveller /></div></div>}
-            {(stage === 'home' || stage === 'open') && <Blinker />}
+            <Blinker />
             <strong aria-hidden="true">{stage === 'open' ? (safe ? `My ${who}` : `My poor ${who}`) : boxed ? `Some ${who}` : 'The Moon'}</strong></div>
           {stage === 'notes' && <><i className="memo one" aria-hidden="true">1</i><i className="memo two" aria-hidden="true">2</i></>}
         </div>

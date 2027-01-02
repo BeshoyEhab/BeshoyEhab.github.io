@@ -37,7 +37,7 @@ export function flick(on, bug) {
   return [...on, ...bugs.slice(0, at + 1).filter((b) => !on.includes(b))];
 }
 
-const PARTS = 'h1, h2, h3, p, .btn, .card, .save, .bubble, .strip, .planet, .mugs, .tile, dl, .panel';
+const PARTS = 'h1, h2, h3, p, .btn, .card, .save, .bubble, .pick, .strip, .planet, .mugs, .tile, dl, .panel';
 let fallen = [];
 
 // Everything drops to the floor of its slide and piles up on whatever landed first.
